@@ -126,7 +126,7 @@ const AddProduct = () => {
           </div>
           <div className="col-5">
             <label className="form-label"><h6>Price</h6></label>
-            <input type="number" className="form-control" placeholder="Eg: $1000" onChange={handleInputChange} value={product.price} name="price" id="price" />
+            <input type="number" className="form-control" placeholder="Eg: 29.99" min="0" step="0.01" onChange={handleInputChange} value={product.price} name="price" id="price" required />
           </div>
           <div className="col-md-6">
             <label className="form-label"><h6>Category</h6></label>

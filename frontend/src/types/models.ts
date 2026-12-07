@@ -29,3 +29,30 @@ export interface AnalyticsSummary {
   totalStock: number;
   avgPrice: number;
 }
+
+export interface UserProfile {
+  username: string;
+  role: string;
+  credit: number;
+}
+
+export interface PurchasedItem {
+  id: number;
+  orderId: number | null;
+  productId: number;
+  productName: string;
+  brand: string;
+  category: string;
+  price: number;
+  licenseKey: string;
+  purchasedAt: string;
+  imageUrl?: string | null;
+}
+
+export interface CheckoutResponse {
+  orderId: number;
+  totalAmount: number;
+  status: string;
+  remainingCredit: number;
+  items: PurchasedItem[];
+}

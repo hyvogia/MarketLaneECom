@@ -10,6 +10,7 @@ import Cart from "./components/Cart";
 import Home from "./components/Home";
 import Login from "./components/Login";
 import Navbar from "./components/Navbar";
+import Orders from "./components/Orders";
 import Product from "./components/Product";
 import Signup from "./components/Signup";
 import UpdateProduct from "./components/UpdateProduct";
@@ -33,6 +34,7 @@ function App() {
           <Route path="/product" element={<Product />} />
           <Route path="/product/:id" element={<Product />} />
           <Route path="/cart" element={<Cart />} />
+          <Route path="/orders" element={<Orders />} />
           <Route path="/product/update/:id" element={<UpdateProduct />} />
           <Route path="/admin" element={<Admin />} />
         </Routes>

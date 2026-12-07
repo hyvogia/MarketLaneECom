@@ -16,7 +16,7 @@ const Navbar = ({ onSelectCategory }: NavbarProps) => {
   const [searchResults, setSearchResults] = useState<ProductItem[]>([]);
   const [noResults, setNoResults] = useState(false);
   const [showSearchResults, setShowSearchResults] = useState(false);
-  const { refreshData } = useContext(AppContext);
+  const { credit, refreshData } = useContext(AppContext);
   const navigate = useNavigate();
 
   const [username, setUsername] = useState(localStorage.getItem("username") || "");
@@ -96,7 +96,7 @@ const Navbar = ({ onSelectCategory }: NavbarProps) => {
     document.body.className = theme;
   }, [theme]);
 
-  const categories = ["Laptop", "Headphone", "Mobile", "Electronics", "Toys", "Fashion"];
+  const categories = ["RPG", "Action", "Indie", "Strategy", "Simulation", "Adventure"];
 
   let adminNavItems = null;
   let adminAccountLink = null;
@@ -115,10 +115,16 @@ const Navbar = ({ onSelectCategory }: NavbarProps) => {
     );
   }
 
+  let creditBadge = null;
+  if (isAuthenticated && credit !== null) {
+    creditBadge = <span className="badge bg-success-subtle text-success border border-success-subtle text-nowrap flex-shrink-0">${credit.toFixed(2)}</span>;
+  }
+
   let authSection;
   if (isAuthenticated) {
     authSection = (
       <>
+        {creditBadge}
         <span className="nav-link d-flex align-items-center text-nowrap flex-shrink-0">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="me-1 flex-shrink-0" aria-hidden="true"><circle cx="12" cy="8" r="3" /><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6" /></svg>
           {username}
@@ -186,6 +192,10 @@ const Navbar = ({ onSelectCategory }: NavbarProps) => {
               </li>
             </ul>
             <div className="d-flex align-items-center gap-3 cart">
+              <a href="/orders" className="nav-link text-dark d-flex align-items-center text-nowrap flex-shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="me-1 flex-shrink-0" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8" /><path d="M8 12h8" /><path d="M8 16h5" /></svg>
+                <span>Orders</span>
+              </a>
               <a href="/cart" className="nav-link text-dark d-flex align-items-center text-nowrap flex-shrink-0">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="me-1 flex-shrink-0" aria-hidden="true"><path d="M6 6h15l-1.5 9h-11z" /><circle cx="10" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg>
                 <span>Cart</span>

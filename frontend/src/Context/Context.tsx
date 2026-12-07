@@ -1,14 +1,17 @@
-import { createContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useEffect, useState, type ReactNode } from "react";
 import axios from "../axios";
-import type { CartItem, ProductItem } from "../types/models";
+import type { CartItem, ProductItem, PurchasedItem, UserProfile } from "../types/models";
 
 interface AppContextValue {
   data: ProductItem[];
   isError: string;
   cart: CartItem[];
+  credit: number | null;
+  ownedProductIds: number[];
   addToCart: (product: ProductItem) => void;
   removeFromCart: (productId: number) => void;
   refreshData: (category?: string) => Promise<void>;
+  refreshAccountState: () => Promise<void>;
   clearCart: () => void;
 }
 
@@ -16,16 +19,22 @@ const AppContext = createContext<AppContextValue>({
   data: [],
   isError: "",
   cart: [],
+  credit: null,
+  ownedProductIds: [],
   addToCart: () => {},
   removeFromCart: () => {},
   refreshData: async () => {},
+  refreshAccountState: async () => {},
   clearCart: () => {},
 });
 
 const readStoredCart = (): CartItem[] => {
   try {
     const raw = localStorage.getItem("cart");
-    return raw ? (JSON.parse(raw) as CartItem[]) : [];
+    if (raw) {
+      return JSON.parse(raw) as CartItem[];
+    }
+    return [];
   } catch {
     return [];
   }
@@ -35,13 +44,41 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [data, setData] = useState<ProductItem[]>([]);
   const [isError, setIsError] = useState("");
   const [cart, setCart] = useState<CartItem[]>(readStoredCart);
+  const [credit, setCredit] = useState<number | null>(null);
+  const [ownedProductIds, setOwnedProductIds] = useState<number[]>([]);
+
+  const refreshAccountState = useCallback(async () => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      setCredit(null);
+      setOwnedProductIds([]);
+      return;
+    }
+
+    try {
+      const [meRes, libraryRes] = await Promise.all([
+        axios.get<UserProfile>("/user/me"),
+        axios.get<PurchasedItem[]>("/orders/library"),
+      ]);
+      setCredit(Number(meRes.data.credit));
+      const ids = (libraryRes.data || []).map((item) => item.productId);
+      setOwnedProductIds(ids);
+      setCart((prev) => prev.filter((item) => !ids.includes(item.id)));
+    } catch {
+      setCredit(null);
+      setOwnedProductIds([]);
+    }
+  }, []);
 
   const addToCart = (product: ProductItem) => {
-    const index = cart.findIndex((item) => item.id === product.id);
-    const updatedCart =
-      index !== -1
-        ? cart.map((item, i) => (i === index ? { ...item, quantity: item.quantity + 1 } : item))
-        : [...cart, { ...product, quantity: 1 }];
+    if (ownedProductIds.includes(product.id)) {
+      return;
+    }
+    const exists = cart.some((item) => item.id === product.id);
+    if (exists) {
+      return;
+    }
+    const updatedCart = [...cart, { ...product, quantity: 1 }];
     setCart(updatedCart);
     localStorage.setItem("cart", JSON.stringify(updatedCart));
   };
@@ -57,27 +94,45 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     localStorage.removeItem("cart");
   };
 
-  const refreshData = async (category?: string) => {
+  const refreshData = useCallback(async (category?: string) => {
     try {
-      const url = category ? `/products?category=${encodeURIComponent(category)}` : "/products";
+      let url = "/products";
+      if (category) {
+        url = `/products?category=${encodeURIComponent(category)}`;
+      }
       const response = await axios.get<ProductItem[]>(url);
       setData(response.data);
       setIsError("");
     } catch (error) {
-      setIsError(error instanceof Error ? error.message : "Failed to fetch products");
+      if (error instanceof Error) {
+        setIsError(error.message);
+      } else {
+        setIsError("Failed to fetch products");
+      }
     }
-  };
+  }, []);
 
   useEffect(() => {
     void refreshData();
-  }, []);
+    void refreshAccountState();
+
+    const onAuthChanged = () => {
+      void refreshAccountState();
+    };
+    window.addEventListener("authChanged", onAuthChanged);
+    window.addEventListener("storage", onAuthChanged);
+    return () => {
+      window.removeEventListener("authChanged", onAuthChanged);
+      window.removeEventListener("storage", onAuthChanged);
+    };
+  }, [refreshData, refreshAccountState]);
 
   useEffect(() => {
     localStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
 
   return (
-    <AppContext.Provider value={{ data, isError, cart, addToCart, removeFromCart, refreshData, clearCart }}>
+    <AppContext.Provider value={{ data, isError, cart, credit, ownedProductIds, addToCart, removeFromCart, refreshData, refreshAccountState, clearCart }}>
       {children}
     </AppContext.Provider>
   );

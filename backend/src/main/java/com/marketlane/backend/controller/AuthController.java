@@ -34,7 +34,7 @@ public class AuthController {
 
     @Autowired
     private JwtUtil jwtUtil;
-
+    
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody Map<String, String> body) {
         String username = body.get("username");
@@ -56,8 +56,16 @@ public class AuthController {
         try {
             authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, password));
             String token = jwtUtil.generateToken(username);
-            String role = userRepo.findByUsername(username).map(u -> u.getRole()).orElse("ROLE_USER");
-            return ResponseEntity.ok(Map.of("token", token, "username", username, "role", role));
+            User user = userRepo.findByUsername(username).orElse(null);
+            String role = "ROLE_USER";
+            java.math.BigDecimal credit = new java.math.BigDecimal("1000.00");
+            if (user != null) {
+                role = user.getRole();
+                if (user.getCredit() != null) {
+                    credit = user.getCredit();
+                }
+            }
+            return ResponseEntity.ok(Map.of("token", token, "username", username, "role", role, "credit", credit));
         } catch (Exception e) {
             return new ResponseEntity<>("Invalid credentials", HttpStatus.UNAUTHORIZED);
         }

@@ -11,7 +11,7 @@ interface HomeProps {
 }
 
 const Home = ({ selectedCategory }: HomeProps) => {
-  const { data, isError, addToCart, refreshData } = useContext(AppContext);
+  const { data, isError, cart, ownedProductIds, addToCart, refreshData } = useContext(AppContext);
 
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [isDataFetched, setIsDataFetched] = useState(false);
@@ -26,7 +26,7 @@ const Home = ({ selectedCategory }: HomeProps) => {
   }, [isDataFetched, refreshData]);
 
   useEffect(() => {
-    let createdUrls: string[] = [];
+    const createdUrls: string[] = [];
 
     const loadProductImages = async () => {
       if (!data || data.length === 0) {
@@ -37,9 +37,7 @@ const Home = ({ selectedCategory }: HomeProps) => {
       const updatedProducts = await Promise.all(
         data.map(async (product) => {
           try {
-            const response = await API.get<Blob>(`/product/${product.id}/image`, {
-              responseType: "blob",
-            });
+            const response = await API.get<Blob>(`/product/${product.id}/image`, { responseType: "blob" });
             const imageUrl = URL.createObjectURL(response.data);
             createdUrls.push(imageUrl);
             return { ...product, imageUrl };
@@ -88,81 +86,114 @@ const Home = ({ selectedCategory }: HomeProps) => {
     );
   }
 
+  let subtitleText = "Browse everything";
+  if (selectedCategory) {
+    subtitleText = `Category: ${selectedCategory}`;
+  }
+
+  let countSuffix = "s";
+  if (filteredProducts.length === 1) {
+    countSuffix = "";
+  }
+
+  let productGrid;
+  if (filteredProducts.length === 0) {
+    productGrid = (
+      <div className="text-center py-5">
+        <div className="fw-bold" style={{ fontSize: "1.05rem" }}>No Products Available</div>
+        <div className="text-muted mt-2">Try a different category.</div>
+      </div>
+    );
+  } else {
+    productGrid = (
+      <div className="row g-4">
+        {filteredProducts.map((product) => {
+          const { id, brand, name, price, productAvailable, imageUrl, category } = product;
+          const isOwned = ownedProductIds.includes(id);
+          const isInCart = cart.some((item) => item.id === id);
+
+          let categoryLabel = "General";
+          if (category) {
+            categoryLabel = category;
+          }
+
+          let statusChip = <span />;
+          if (isOwned) {
+            statusChip = <span className="chip chip-warn">Owned</span>;
+          } else if (!productAvailable) {
+            statusChip = <span className="chip chip-warn">Unavailable</span>;
+          }
+
+          let outOfStockOverlay = null;
+          if (!productAvailable && !isOwned) {
+            outOfStockOverlay = <div className="oos">OUT OF STOCK</div>;
+          }
+
+          let buttonLabel = "Add to cart";
+          let buttonDisabled = false;
+          let buttonClass = "btn btn-primary btn-sm btn-pill";
+          if (isOwned) {
+            buttonLabel = "Owned";
+            buttonDisabled = true;
+            buttonClass = "btn btn-success btn-sm btn-pill";
+          } else if (isInCart) {
+            buttonLabel = "In cart";
+            buttonDisabled = true;
+          } else if (!productAvailable) {
+            buttonLabel = "Out of stock";
+            buttonDisabled = true;
+          }
+
+          const handleAdd = (e: React.MouseEvent<HTMLButtonElement>) => {
+            e.preventDefault();
+            e.stopPropagation();
+            addToCart(product);
+            setAddedProduct(product);
+            setShowAddedModal(true);
+          };
+
+          return (
+            <div className="col-12 col-sm-6 col-md-4 col-lg-3" key={id}>
+              <div className="product-card h-100">
+                <Link to={`/product/${id}`} className="product-link">
+                  <div className="product-media">
+                    <div className="product-chips">
+                      <span className="chip">{categoryLabel}</span>
+                      {statusChip}
+                    </div>
+                    <img src={imageUrl || unplugged} alt={name} />
+                    {outOfStockOverlay}
+                  </div>
+                  <div className="p-3 d-flex flex-column" style={{ minHeight: 150 }}>
+                    <div>
+                      <h6 className="product-title">{name}</h6>
+                      <p className="product-brand">{brand}</p>
+                    </div>
+                    <div className="mt-auto d-flex justify-content-between align-items-center pt-2">
+                      <div className="price">{formatPrice(price)}</div>
+                      <button className={buttonClass} onClick={handleAdd} disabled={buttonDisabled} aria-label={buttonLabel}>{buttonLabel}</button>
+                    </div>
+                  </div>
+                </Link>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
   return (
     <div className="page">
       <div className="container py-3">
         <div className="d-flex align-items-end justify-content-between mb-3">
           <div>
             <h4 className="mb-1 fw-bold">Products</h4>
-            <div className="text-muted" style={{ fontSize: ".9rem" }}>
-              {selectedCategory ? `Category: ${selectedCategory}` : "Browse everything"}
-            </div>
+            <div className="text-muted" style={{ fontSize: ".9rem" }}>{subtitleText}</div>
           </div>
-
-          <div className="text-muted" style={{ fontSize: ".9rem" }}>
-            {filteredProducts.length} item{filteredProducts.length === 1 ? "" : "s"}
-          </div>
+          <div className="text-muted" style={{ fontSize: ".9rem" }}>{filteredProducts.length} item{countSuffix}</div>
         </div>
-
-        {filteredProducts.length === 0 ? (
-          <div className="text-center py-5">
-            <div className="fw-bold" style={{ fontSize: "1.05rem" }}>
-              No Products Available
-            </div>
-            <div className="text-muted mt-2">Try a different category.</div>
-          </div>
-        ) : (
-          <div className="row g-4">
-            {filteredProducts.map((product) => {
-              const { id, brand, name, price, productAvailable, imageUrl, category } = product;
-
-              return (
-                <div className="col-12 col-sm-6 col-md-4 col-lg-3" key={id}>
-                  <div className="product-card h-100">
-                    <Link to={`/product/${id}`} className="product-link">
-                      <div className="product-media">
-                        <div className="product-chips">
-                          <span className="chip">{category || "General"}</span>
-                          {!productAvailable ? <span className="chip chip-warn">Unavailable</span> : <span />}
-                        </div>
-
-                        <img src={imageUrl || unplugged} alt={name} />
-
-                        {!productAvailable ? <div className="oos">OUT OF STOCK</div> : null}
-                      </div>
-
-                      <div className="p-3 d-flex flex-column" style={{ minHeight: 150 }}>
-                        <div>
-                          <h6 className="product-title">{name}</h6>
-                          <p className="product-brand">{brand}</p>
-                        </div>
-
-                        <div className="mt-auto d-flex justify-content-between align-items-center pt-2">
-                          <div className="price">{formatPrice(price)}</div>
-
-                          <button
-                            className="btn btn-primary btn-sm btn-pill"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              addToCart(product);
-                              setAddedProduct(product);
-                              setShowAddedModal(true);
-                            }}
-                            disabled={!productAvailable}
-                            aria-label={productAvailable ? "Add to cart" : "Out of stock"}
-                          >
-                            {productAvailable ? "Add to cart" : "Out of stock"}
-                          </button>
-                        </div>
-                      </div>
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+        {productGrid}
       </div>
       <AddedToCartModal show={showAddedModal} product={addedProduct} onClose={() => setShowAddedModal(false)} />
     </div>

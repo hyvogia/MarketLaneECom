@@ -154,34 +154,31 @@ const Admin = () => {
     usersContent = (
       <div className="d-flex flex-column gap-2">
         {users.map((u) => {
-          let statusBadgeClass = "badge bg-success-subtle text-success border border-success-subtle";
-          let statusLabel = "Active";
-          let toggleBtnClass = "btn btn-sm btn-outline-warning";
-          let toggleLabel = "Deactivate";
+          let toggleBtnClass = "btn btn-sm border-0 p-1 text-success";
+          let toggleIconClass = "fa-solid fa-toggle-on fs-4";
+          let toggleTitle = "Active — click to deactivate";
+          let toggleAriaLabel = "Deactivate user";
           if (!u.active) {
-            statusBadgeClass = "badge bg-secondary-subtle text-secondary border border-secondary-subtle";
-            statusLabel = "Inactive";
-            toggleBtnClass = "btn btn-sm btn-outline-success";
-            toggleLabel = "Activate";
+            toggleBtnClass = "btn btn-sm border-0 p-1 text-secondary";
+            toggleIconClass = "fa-solid fa-toggle-off fs-4";
+            toggleTitle = "Inactive — click to activate";
+            toggleAriaLabel = "Activate user";
           }
 
           return (
             <div key={u.id} className="border rounded p-2 d-flex align-items-center gap-2">
               <div style={{ width: 38, height: 38, borderRadius: 8, background: "#f1f3f5", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>{u.username?.charAt(0).toUpperCase()}</div>
               <div className="flex-grow-1">
-                <div className="d-flex align-items-center gap-2">
-                  <span style={{ fontWeight: 700 }}>{u.username}</span>
-                  <span className={statusBadgeClass}>{statusLabel}</span>
-                </div>
+                <div style={{ fontWeight: 700 }}>{u.username}</div>
                 <select className="form-select form-select-sm mt-1" style={{ width: 130 }} value={u.role} onChange={(e) => void updateUserRole(u, e.target.value)}>
                   <option value="ROLE_USER">User</option>
                   <option value="ROLE_SELLER">Seller</option>
                   <option value="ROLE_ADMIN">Admin</option>
                 </select>
               </div>
-              <div className="d-flex gap-2">
-                <button className={toggleBtnClass} onClick={() => void toggleUserStatus(u)}>{toggleLabel}</button>
-                <button className="btn btn-sm btn-danger" onClick={() => void deleteUser(u.id)}>Delete</button>
+              <div className="d-flex align-items-center gap-2">
+                <button className={toggleBtnClass} onClick={() => void toggleUserStatus(u)} title={toggleTitle} aria-label={toggleAriaLabel}><i className={toggleIconClass}></i></button>
+                <button className="btn btn-sm btn-outline-danger" onClick={() => void deleteUser(u.id)} title="Delete user" aria-label="Delete user"><i className="fa-solid fa-trash"></i></button>
               </div>
             </div>
           );

@@ -9,9 +9,15 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "users")
+@Getter
+@Setter
+@NoArgsConstructor
 public class User {
 
     private static final BigDecimal DEFAULT_CREDIT = new BigDecimal("1000.00");
@@ -31,8 +37,6 @@ public class User {
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal credit = DEFAULT_CREDIT;
-
-    public User() {}
 
     public User(String username, String password) {
         this.username = username;
@@ -54,19 +58,4 @@ public class User {
             this.credit = DEFAULT_CREDIT;
         }
     }
-
-    public Integer getId() { return id; }
-    public void setId(Integer id) { this.id = id; }
-
-    public String getUsername() { return username; }
-    public void setUsername(String username) { this.username = username; }
-
-    public String getPassword() { return password; }
-    public void setPassword(String password) { this.password = password; }
-
-    public String getRole() { return role; }
-    public void setRole(String role) { this.role = role; }
-
-    public BigDecimal getCredit() { return credit; }
-    public void setCredit(BigDecimal credit) { this.credit = credit; }
 }

@@ -14,9 +14,15 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "user_library", uniqueConstraints = { @UniqueConstraint(name = "uk_user_library_user_product", columnNames = { "user_id", "product_id" }) })
+@Getter
+@Setter
+@NoArgsConstructor
 public class UserLibrary {
 
     @Id
@@ -41,8 +47,6 @@ public class UserLibrary {
     @Column(name = "purchased_at", nullable = false)
     private LocalDateTime purchasedAt;
 
-    public UserLibrary() {}
-
     public UserLibrary(User user, Product product, Order order, String licenseKey) {
         this.user = user;
         this.product = product;
@@ -59,22 +63,4 @@ public class UserLibrary {
             this.purchasedAt = LocalDateTime.now();
         }
     }
-
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-
-    public User getUser() { return user; }
-    public void setUser(User user) { this.user = user; }
-
-    public Product getProduct() { return product; }
-    public void setProduct(Product product) { this.product = product; }
-
-    public Order getOrder() { return order; }
-    public void setOrder(Order order) { this.order = order; }
-
-    public String getLicenseKey() { return licenseKey; }
-    public void setLicenseKey(String licenseKey) { this.licenseKey = licenseKey; }
-
-    public LocalDateTime getPurchasedAt() { return purchasedAt; }
-    public void setPurchasedAt(LocalDateTime purchasedAt) { this.purchasedAt = purchasedAt; }
 }

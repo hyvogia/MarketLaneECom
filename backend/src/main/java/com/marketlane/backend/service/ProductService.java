@@ -74,8 +74,10 @@ public class ProductService {
     }
 
     public List<Product> searchProducts(String keyword) {
-        return null;
-        //return repo.searchProducts(keyword);
+        if (keyword == null || keyword.isBlank()) {
+            return repo.findAll();
+        }
+        return repo.searchProducts(keyword.trim());
     }
 
     public List<ProductResponseDto> searchProducts(){

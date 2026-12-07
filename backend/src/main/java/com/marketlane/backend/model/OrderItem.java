@@ -11,9 +11,15 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "order_items")
+@Getter
+@Setter
+@NoArgsConstructor
 public class OrderItem {
 
     @Id
@@ -34,26 +40,9 @@ public class OrderItem {
     @Column(name = "license_key", nullable = false, length = 64)
     private String licenseKey;
 
-    public OrderItem() {}
-
     public OrderItem(Product product, BigDecimal unitPrice, String licenseKey) {
         this.product = product;
         this.unitPrice = unitPrice;
         this.licenseKey = licenseKey;
     }
-
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-
-    public Order getOrder() { return order; }
-    public void setOrder(Order order) { this.order = order; }
-
-    public Product getProduct() { return product; }
-    public void setProduct(Product product) { this.product = product; }
-
-    public BigDecimal getUnitPrice() { return unitPrice; }
-    public void setUnitPrice(BigDecimal unitPrice) { this.unitPrice = unitPrice; }
-
-    public String getLicenseKey() { return licenseKey; }
-    public void setLicenseKey(String licenseKey) { this.licenseKey = licenseKey; }
 }

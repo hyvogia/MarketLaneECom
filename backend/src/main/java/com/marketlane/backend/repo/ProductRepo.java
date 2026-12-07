@@ -13,6 +13,8 @@ import com.marketlane.backend.model.Product;
 public interface ProductRepo extends JpaRepository<Product, Integer> {
     List<Product> findByCategoryIgnoreCase(String category);
 
+    List<Product> findBySellerIdOrderByIdDesc(Integer sellerId);
+
     @Query("SELECT p FROM Product p WHERE " +
            "LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
            "LOWER(p.description) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +

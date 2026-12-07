@@ -9,8 +9,8 @@ import java.util.List;
 import java.util.Locale;
 
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.stereotype.Component;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
 
 import com.marketlane.backend.model.Product;
 import com.marketlane.backend.model.User;
@@ -20,11 +20,9 @@ import com.marketlane.backend.repo.UserRepo;
 @Component
 public class DataInitializer implements CommandLineRunner {
 
-    private UserRepo userRepo;
-
-    private ProductRepo productRepo;
-
-    private PasswordEncoder passwordEncoder;
+    private final UserRepo userRepo;
+    private final ProductRepo productRepo;
+    private final PasswordEncoder passwordEncoder;
 
     public DataInitializer(UserRepo userRepo, ProductRepo productRepo, PasswordEncoder passwordEncoder) {
         this.userRepo = userRepo;
@@ -39,12 +37,14 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
         seedUsersIfMissing();
-        seedGamesIfEmpty();
+        User defaultSeller = userRepo.findByUsername("dylan7809@gmail.com").orElse(null);
+        seedGamesIfEmpty(defaultSeller);
     }
 
     private void seedUsersIfMissing() {
         List<UserSeed> seeds = List.of(
                 new UserSeed("admin", "admin", "ROLE_ADMIN"),
+                new UserSeed("dylan7809@gmail.com", "dylan123", "ROLE_SELLER"),
                 new UserSeed("andrew4821@gmail.com", "andrew123", "ROLE_USER"),
                 new UserSeed("bill7394@gmail.com", "bill123", "ROLE_USER"),
                 new UserSeed("carol5162@gmail.com", "carol123", "ROLE_USER")
@@ -59,7 +59,7 @@ public class DataInitializer implements CommandLineRunner {
         }
     }
 
-    private void seedGamesIfEmpty() {
+    private void seedGamesIfEmpty(User defaultSeller) {
         if (productRepo.count() > 0) return;
 
         List<GameSeed> seeds = List.of(
@@ -73,12 +73,12 @@ public class DataInitializer implements CommandLineRunner {
                 new GameSeed("Outer Wilds", "Mobius Digital", "Digital PC key for the sci-fi exploration mystery inside a time-looped solar system.", "Adventure", new BigDecimal("24.99"), 110, LocalDate.of(2019, 5, 28), "#fb923c")
         );
 
-        List<Product> products = seeds.stream().map(this::toProduct).toList();
+        List<Product> products = seeds.stream().map((seed) -> toProduct(seed, defaultSeller)).toList();
         productRepo.saveAll(products);
         System.out.println("Seeded " + products.size() + " digital game copies.");
     }
 
-    private Product toProduct(GameSeed seed) {
+    private Product toProduct(GameSeed seed, User seller) {
         Product product = new Product();
         product.setName(seed.name());
         product.setBrand(seed.brand());
@@ -91,13 +91,17 @@ public class DataInitializer implements CommandLineRunner {
         product.setImageName(slugify(seed.name()) + ".svg");
         product.setImageType("image/svg+xml");
         product.setImageData(buildCoverSvg(seed).getBytes(StandardCharsets.UTF_8));
+        if (seller != null) {
+            product.setSeller(seller);
+            product.setSellerUsername(seller.getUsername());
+        }
         return product;
     }
 
     private String slugify(String value) {
         return value.toLowerCase(Locale.ROOT)
-        .replaceAll("[^a-z0-9]+", "-")
-        .replaceAll("(^-|-$)", "");
+                .replaceAll("[^a-z0-9]+", "-")
+                .replaceAll("(^-|-$)", "");
     }
 
     private String buildCoverSvg(GameSeed seed) {

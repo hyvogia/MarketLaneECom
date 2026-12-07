@@ -13,11 +13,13 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.marketlane.backend.dto.PurchasedItemDto;
+import com.marketlane.backend.dto.SellerOrderItemDto;
 import com.marketlane.backend.model.Order;
 import com.marketlane.backend.model.OrderItem;
 import com.marketlane.backend.model.Product;
 import com.marketlane.backend.model.User;
 import com.marketlane.backend.model.UserLibrary;
+import com.marketlane.backend.repo.OrderItemRepo;
 import com.marketlane.backend.repo.OrderRepo;
 import com.marketlane.backend.repo.ProductRepo;
 import com.marketlane.backend.repo.UserLibraryRepo;
@@ -26,15 +28,19 @@ import com.marketlane.backend.repo.UserRepo;
 @Service
 public class OrderService {
 
+    private static final Set<String> VALID_STATUSES = Set.of("PENDING", "PROCESSING", "FULFILLED", "CANCELLED");
+
     private final UserRepo userRepo;
     private final ProductRepo productRepo;
     private final OrderRepo orderRepo;
+    private final OrderItemRepo orderItemRepo;
     private final UserLibraryRepo userLibraryRepo;
 
-    public OrderService(UserRepo userRepo, ProductRepo productRepo, OrderRepo orderRepo, UserLibraryRepo userLibraryRepo) {
+    public OrderService(UserRepo userRepo, ProductRepo productRepo, OrderRepo orderRepo, OrderItemRepo orderItemRepo, UserLibraryRepo userLibraryRepo) {
         this.userRepo = userRepo;
         this.productRepo = productRepo;
         this.orderRepo = orderRepo;
+        this.orderItemRepo = orderItemRepo;
         this.userLibraryRepo = userLibraryRepo;
     }
 
@@ -111,6 +117,61 @@ public class OrderService {
                 .stream()
                 .map(this::toPurchasedItemDto)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<SellerOrderItemDto> getSellerOrders(String username) {
+        User user = userRepo.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
+
+        List<OrderItem> items;
+        if ("ROLE_ADMIN".equals(user.getRole())) {
+            items = orderItemRepo.findAllWithDetailsOrderByOrderCreatedAtDesc();
+        } else {
+            items = orderItemRepo.findByProductSellerIdOrderByOrderCreatedAtDesc(user.getId());
+        }
+
+        return items.stream().map(this::toSellerOrderItemDto).toList();
+    }
+
+    @Transactional
+    public void updateOrderStatus(String username, Long orderId, String status) {
+        if (status == null || !VALID_STATUSES.contains(status.toUpperCase())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid order status");
+        }
+
+        User actor = userRepo.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
+
+        Order order = orderRepo.findById(orderId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
+
+        boolean isAdmin = "ROLE_ADMIN".equals(actor.getRole());
+        boolean ownsOrderProduct = order.getItems().stream()
+                .anyMatch((item) -> item.getProduct().getSeller() != null && item.getProduct().getSeller().getId().equals(actor.getId()));
+
+        if (!isAdmin && !ownsOrderProduct) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only update orders for your own products");
+        }
+
+        order.setStatus(status.toUpperCase());
+        orderRepo.save(order);
+    }
+
+    private SellerOrderItemDto toSellerOrderItemDto(OrderItem item) {
+        Order order = item.getOrder();
+        Product product = item.getProduct();
+        return new SellerOrderItemDto(
+                item.getId(),
+                order.getId(),
+                order.getStatus(),
+                order.getUser().getUsername(),
+                product.getId(),
+                product.getName(),
+                item.getUnitPrice(),
+                item.getLicenseKey(),
+                order.getCreatedAt()
+        );
     }
 
     private PurchasedItemDto toPurchasedItemDto(UserLibrary entry) {

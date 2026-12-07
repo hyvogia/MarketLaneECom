@@ -99,15 +99,20 @@ const Navbar = ({ onSelectCategory }: NavbarProps) => {
 
   const categories = ["RPG", "Action", "Indie", "Strategy", "Simulation", "Adventure"];
 
+  let sellerNavItems = null;
+  if (role === "ROLE_SELLER" || role === "ROLE_ADMIN") {
+    sellerNavItems = (
+      <>
+        <li className="nav-item"><a className="nav-link" href="/add_product">Add Product</a></li>
+        <li className="nav-item"><a className="nav-link" href="/seller">Seller</a></li>
+      </>
+    );
+  }
+
   let adminNavItems = null;
   let adminAccountLink = null;
   if (role === "ROLE_ADMIN") {
-    adminNavItems = (
-      <>
-        <li className="nav-item"><a className="nav-link" href="/add_product">Add Product</a></li>
-        <li className="nav-item"><a className="nav-link" href="/admin">Admin</a></li>
-      </>
-    );
+    adminNavItems = <li className="nav-item"><a className="nav-link" href="/admin">Admin</a></li>;
     adminAccountLink = (
       <a className="nav-link d-flex align-items-center text-nowrap flex-shrink-0" href="/admin">
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="me-1 flex-shrink-0" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z" /></svg>
@@ -177,6 +182,7 @@ const Navbar = ({ onSelectCategory }: NavbarProps) => {
           <div className="collapse navbar-collapse" id="navbarSupportedContent">
             <ul className="navbar-nav me-auto mb-2 mb-lg-0">
               <li className="nav-item"><a className="nav-link active" aria-current="page" href="/">Home</a></li>
+              {sellerNavItems}
               {adminNavItems}
               <li className="nav-item dropdown">
                 <a className="nav-link dropdown-toggle" href="/" role="button" data-bs-toggle="dropdown" aria-expanded="false">Categories</a>

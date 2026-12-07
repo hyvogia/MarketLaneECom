@@ -8,15 +8,15 @@
 
 ## Buyer Stories
 
-- [x] As a Buyer, I want to register a new account so that I can sign in, check out, and track my digital purchases.
+- [x] As a Buyer, I want to register a new account so that I can sign in, check out~~, and track my digital purchases~~.
 - [x] As a Buyer, I want to log in and log out securely so that my account and purchases stay protected.
 - [x] As a Buyer, I want to browse available digital software products so that I can discover items to purchase.
 - [x] As a Buyer, I want to search for products by keyword or category so that I can quickly find what I need.
-- [ ] As a Buyer, I want to see detailed product information so that I can make an informed decision.
-- [ ] As a Buyer, I want to add products to my cart so that I can buy multiple items at once.
-- [ ] As a Buyer, I want to update quantities or remove items from my cart so that I can review and adjust my order before checkout.
+- [x] As a Buyer, I want to see detailed product information so that I can make an informed decision.
+- [x] As a Buyer, I want to add products to my cart so that I can buy multiple items at once.
+- [x] As a Buyer, I want to ~~update quantities or~~ remove items from my cart so that I can review and adjust my order before checkout.
 - [ ] As a Buyer, I want to check out and complete payment through the external payment gateway so that I can complete my purchase.
-- [ ] As a Buyer, I want to track my order status so that I know when my digital software purchase is fulfilled.
+- [x] As a Buyer, I want to track my order status so that I know when my digital software purchase is fulfilled.
 - [ ] ~~As a Buyer, I want to leave product reviews so that other buyers can benefit from my experience.~~ *(Deferred)*
 
 ## Seller Stories

@@ -4,7 +4,7 @@ import API from "../axios";
 import unplugged from "../assets/unplugged.png";
 import type { ProductItem } from "../types/models";
 
-const CATEGORIES = ["Laptop", "Headphone", "Mobile", "Electronics", "Toys", "Fashion"];
+const CATEGORIES = ["RPG", "Action", "Indie", "Strategy", "Simulation", "Adventure"];
 
 interface UpdateProductForm {
   id: number | null;
@@ -28,6 +28,11 @@ const UpdateProduct = () => {
 
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imageFallbackUrl, setImageFallbackUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    const role = localStorage.getItem("role");
+    if (role !== "ROLE_SELLER" && role !== "ROLE_ADMIN") navigate("/");
+  }, [navigate]);
 
   const [form, setForm] = useState<UpdateProductForm>({
     id: null,
@@ -67,6 +72,11 @@ const UpdateProduct = () => {
         const res = await API.get<ProductItem>(`/product/${id}`);
         const p = res.data || ({} as Partial<ProductItem>);
 
+        let formattedDate = "";
+        if (p.releaseDate) {
+          formattedDate = String(p.releaseDate).slice(0, 10);
+        }
+
         setForm({
           id: p.id ?? Number(id),
           name: p.name ?? "",
@@ -74,7 +84,7 @@ const UpdateProduct = () => {
           brand: p.brand ?? "",
           price: p.price ?? "",
           category: p.category ?? "",
-          releaseDate: p.releaseDate ?? "",
+          releaseDate: formattedDate,
           productAvailable: Boolean(p.productAvailable),
           stockQuantity: p.stockQuantity ?? "",
         });
@@ -145,181 +155,108 @@ const UpdateProduct = () => {
 
   const heroImg = previewUrl || imageFallbackUrl || unplugged;
 
+  let headerSaveLabel = "Save changes";
+  let formSaveLabel = "Save";
+  if (saving) {
+    headerSaveLabel = "Saving…";
+    formSaveLabel = "Saving…";
+  }
+
+  let selectedImageName = "No file selected";
+  if (imageFile?.name) {
+    selectedImageName = imageFile.name;
+  }
+
+  let bodyContent;
+  if (loading) {
+    bodyContent = <div className="up-card p-4 text-center text-muted">Loading…</div>;
+  } else if (error) {
+    bodyContent = <div className="alert alert-danger">{error}</div>;
+  } else {
+    bodyContent = (
+      <div className="row g-4">
+        <div className="col-lg-7">
+          <form id="update-form" onSubmit={(e) => void handleSubmit(e)} className="up-card p-3 p-md-4">
+            <div className="up-section-title">Details</div>
+            <div className="row g-3">
+              <div className="col-md-6">
+                <label className="form-label up-label">Name</label>
+                <input className="form-control up-input" name="name" value={form.name} onChange={onChange} placeholder="Product name" />
+              </div>
+              <div className="col-md-6">
+                <label className="form-label up-label">Brand</label>
+                <input className="form-control up-input" name="brand" value={form.brand} onChange={onChange} placeholder="Brand" />
+              </div>
+              <div className="col-12">
+                <label className="form-label up-label">Description</label>
+                <textarea className="form-control up-input" name="description" value={form.description} onChange={onChange} placeholder="Short description" rows={4} />
+              </div>
+              <div className="col-md-4">
+                <label className="form-label up-label">Price</label>
+                <div className="input-group">
+                  <span className="input-group-text">$</span>
+                  <input type="number" className="form-control up-input" name="price" value={form.price} onChange={onChange} min="0" step="0.01" placeholder="0.00" />
+                </div>
+              </div>
+              <div className="col-md-8">
+                <label className="form-label up-label">Category</label>
+                <select className="form-select up-input" name="category" value={form.category} onChange={onChange}>
+                  <option value="">Select category</option>
+                  {CATEGORIES.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="col-md-6">
+                <label className="form-label up-label">Release Date</label>
+                <input type="date" className="form-control up-input" name="releaseDate" value={form.releaseDate || ""} onChange={onChange} />
+              </div>
+              <div className="col-md-6">
+                <label className="form-label up-label">Stock</label>
+                <input type="number" className="form-control up-input" name="stockQuantity" value={form.stockQuantity} onChange={onChange} min="0" placeholder="0" />
+              </div>
+              <div className="col-md-6 d-flex align-items-end justify-content-between">
+                <div className="form-check form-switch">
+                  <input className="form-check-input" type="checkbox" id="available" checked={form.productAvailable} onChange={onToggle} />
+                  <label className="form-check-label up-label" htmlFor="available">Available</label>
+                </div>
+                <div className="up-hint">ID: <span className="up-mono">{id}</span></div>
+              </div>
+            </div>
+            <div className="up-divider my-4" />
+            <div className="d-flex justify-content-end gap-2">
+              <Link to="/" className="btn btn-outline-secondary up-pill">Cancel</Link>
+              <button className="btn btn-primary up-pill" type="submit" disabled={saving}>{formSaveLabel}</button>
+            </div>
+          </form>
+        </div>
+        <div className="col-lg-5">
+          <div className="up-card p-3 p-md-4">
+            <div className="d-flex align-items-center justify-content-between mb-2">
+              <div className="up-section-title" style={{ marginBottom: 0 }}>Image</div>
+              <div className="up-hint">{selectedImageName}</div>
+            </div>
+            <div className="up-image mb-2"><img src={heroImg} alt="Product" /></div>
+            <label className="form-label up-label">Upload Image</label>
+            <input className="form-control up-input" type="file" accept="image/*" onChange={onImage} />
+            <div className="up-hint mt-2">Tip: use JPG/PNG. Big images look better on the home grid.</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="page">
       <div className="container py-4">
         <div className="up-header mb-3">
-          <div>
-            <h3 className="mb-1 fw-bold">Update product</h3>
-          </div>
-
+          <div><h3 className="mb-1 fw-bold">Update product</h3></div>
           <div className="d-flex gap-2">
-            <Link to="/" className="btn btn-outline-secondary btn-sm up-pill">
-              Back
-            </Link>
-            <button
-              className="btn btn-primary btn-sm up-pill"
-              type="submit"
-              form="update-form"
-              disabled={loading || saving}
-            >
-              {saving ? "Saving…" : "Save changes"}
-            </button>
+            <Link to="/" className="btn btn-outline-secondary btn-sm up-pill">Back</Link>
+            <button className="btn btn-primary btn-sm up-pill" type="submit" form="update-form" disabled={loading || saving}>{headerSaveLabel}</button>
           </div>
         </div>
-
-        {loading ? (
-          <div className="up-card p-4 text-center text-muted">Loading…</div>
-        ) : error ? (
-          <div className="alert alert-danger">{error}</div>
-        ) : (
-          <div className="row g-4">
-            <div className="col-lg-7">
-              <form id="update-form" onSubmit={(e) => void handleSubmit(e)} className="up-card p-3 p-md-4">
-                <div className="up-section-title">Details</div>
-
-                <div className="row g-3">
-                  <div className="col-md-6">
-                    <label className="form-label up-label">Name</label>
-                    <input
-                      className="form-control up-input"
-                      name="name"
-                      value={form.name}
-                      onChange={onChange}
-                      placeholder="Product name"
-                    />
-                  </div>
-
-                  <div className="col-md-6">
-                    <label className="form-label up-label">Brand</label>
-                    <input
-                      className="form-control up-input"
-                      name="brand"
-                      value={form.brand}
-                      onChange={onChange}
-                      placeholder="Brand"
-                    />
-                  </div>
-
-                  <div className="col-12">
-                    <label className="form-label up-label">Description</label>
-                    <textarea
-                      className="form-control up-input"
-                      name="description"
-                      value={form.description}
-                      onChange={onChange}
-                      placeholder="Short description"
-                      rows={4}
-                    />
-                  </div>
-
-                  <div className="col-md-4">
-                    <label className="form-label up-label">Price</label>
-                    <div className="input-group">
-                      <span className="input-group-text">$</span>
-                      <input
-                        type="number"
-                        className="form-control up-input"
-                        name="price"
-                        value={form.price}
-                        onChange={onChange}
-                        min="0"
-                        step="0.01"
-                        placeholder="0.00"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="col-md-8">
-                    <label className="form-label up-label">Category</label>
-                    <select className="form-select up-input" name="category" value={form.category} onChange={onChange}>
-                      <option value="">Select category</option>
-                      {CATEGORIES.map((c) => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="col-md-6">
-                    <label className="form-label up-label">Release Date</label>
-                    <input
-                      type="date"
-                      className="form-control up-input"
-                      name="releaseDate"
-                      value={form.releaseDate || ""}
-                      onChange={onChange}
-                    />
-                  </div>
-
-                  <div className="col-md-6">
-                    <label className="form-label up-label">Stock</label>
-                    <input
-                      type="number"
-                      className="form-control up-input"
-                      name="stockQuantity"
-                      value={form.stockQuantity}
-                      onChange={onChange}
-                      min="0"
-                      placeholder="0"
-                    />
-                  </div>
-
-                  <div className="col-md-6 d-flex align-items-end justify-content-between">
-                    <div className="form-check form-switch">
-                      <input
-                        className="form-check-input"
-                        type="checkbox"
-                        id="available"
-                        checked={form.productAvailable}
-                        onChange={onToggle}
-                      />
-                      <label className="form-check-label up-label" htmlFor="available">
-                        Available
-                      </label>
-                    </div>
-
-                    <div className="up-hint">
-                      ID: <span className="up-mono">{id}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="up-divider my-4" />
-
-                <div className="d-flex justify-content-end gap-2">
-                  <Link to="/" className="btn btn-outline-secondary up-pill">
-                    Cancel
-                  </Link>
-                  <button className="btn btn-primary up-pill" type="submit" disabled={saving}>
-                    {saving ? "Saving…" : "Save"}
-                  </button>
-                </div>
-              </form>
-            </div>
-
-            <div className="col-lg-5">
-              <div className="up-card p-3 p-md-4">
-                <div className="d-flex align-items-center justify-content-between mb-2">
-                  <div className="up-section-title" style={{ marginBottom: 0 }}>
-                    Image
-                  </div>
-                  <div className="up-hint">{imageFile?.name || "No file selected"}</div>
-                </div>
-
-                <div className="up-image mb-2">
-                  <img src={heroImg} alt="Product" />
-                </div>
-
-                <label className="form-label up-label">Upload Image</label>
-                <input className="form-control up-input" type="file" accept="image/*" onChange={onImage} />
-
-                <div className="up-hint mt-2">Tip: use JPG/PNG. Big images look better on the home grid.</div>
-              </div>
-            </div>
-          </div>
-        )}
+        {bodyContent}
       </div>
 
       <style>{`

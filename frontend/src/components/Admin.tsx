@@ -179,6 +179,7 @@ const Admin = () => {
               <div className="mb-2">
                 <select className="form-select" value={newUser.role} onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}>
                   <option value="ROLE_USER">User</option>
+                  <option value="ROLE_SELLER">Seller</option>
                   <option value="ROLE_ADMIN">Admin</option>
                 </select>
               </div>

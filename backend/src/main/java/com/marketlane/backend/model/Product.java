@@ -3,11 +3,16 @@ package com.marketlane.backend.model;
 import java.math.BigDecimal;
 import java.util.Date;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,7 +24,7 @@ import lombok.ToString;
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString(exclude = "imageData")
+@ToString(exclude = { "imageData", "seller" })
 public class Product {
 
     @Id
@@ -58,4 +63,12 @@ public class Product {
 
     @Column(name = "image_data", columnDefinition = "LONGBLOB")
     private byte[] imageData;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "seller_id")
+    @JsonIgnore
+    private User seller;
+
+    @Column(name = "seller_username", length = 100)
+    private String sellerUsername;
 }

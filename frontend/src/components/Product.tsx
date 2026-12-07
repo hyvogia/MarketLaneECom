@@ -18,6 +18,7 @@ const Product = () => {
   const [showAddedModal, setShowAddedModal] = useState(false);
   const [addedProduct, setAddedProduct] = useState<ProductItem | null>(null);
   const role = localStorage.getItem("role") || "";
+  const username = localStorage.getItem("username") || "";
 
   useEffect(() => {
     if (!id) return;
@@ -110,14 +111,20 @@ const Product = () => {
     actionDisabled = true;
   }
 
+  const canManage = role === "ROLE_ADMIN" || (role === "ROLE_SELLER" && product.sellerUsername === username);
   let adminActions = null;
-  if (role === "ROLE_ADMIN") {
+  if (canManage) {
     adminActions = (
       <>
         <button className="btn btn-outline-secondary" onClick={handleEditClick}>Edit</button>
         <button className="btn btn-danger" onClick={() => void deleteProduct()}>Delete</button>
       </>
     );
+  }
+
+  let sellerDisplay = "MarketLane";
+  if (product.sellerUsername) {
+    sellerDisplay = product.sellerUsername;
   }
 
   let listedDate = "N/A";
@@ -162,7 +169,7 @@ const Product = () => {
               {adminActions}
             </div>
 
-            <div className="mt-3 text-muted" style={{ fontSize: ".85rem" }}>Listed: {listedDate}</div>
+            <div className="mt-3 text-muted" style={{ fontSize: ".85rem" }}>Seller: {sellerDisplay} · Listed: {listedDate}</div>
           </div>
         </div>
       </div>

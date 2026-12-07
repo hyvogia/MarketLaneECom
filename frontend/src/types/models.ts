@@ -12,6 +12,7 @@ export interface ProductItem {
   imageType?: string | null;
   imageData?: string | null;
   imageUrl?: string | null;
+  sellerUsername?: string | null;
 }
 
 export interface CartItem extends ProductItem {
@@ -47,6 +48,7 @@ export interface PurchasedItem {
   licenseKey: string;
   purchasedAt: string;
   imageUrl?: string | null;
+  sellerUsername?: string | null;
 }
 
 export interface CheckoutResponse {
@@ -55,4 +57,16 @@ export interface CheckoutResponse {
   status: string;
   remainingCredit: number;
   items: PurchasedItem[];
+}
+
+export interface SellerOrderItem {
+  orderItemId: number;
+  orderId: number;
+  orderStatus: string;
+  buyerUsername: string;
+  productId: number;
+  productName: string;
+  unitPrice: number;
+  licenseKey: string;
+  createdAt: string;
 }

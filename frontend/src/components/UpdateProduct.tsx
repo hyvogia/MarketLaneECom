@@ -1,22 +1,35 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import API from "../axios";
 import unplugged from "../assets/unplugged.png";
+import type { ProductItem } from "../types/models";
 
 const CATEGORIES = ["Laptop", "Headphone", "Mobile", "Electronics", "Toys", "Fashion"];
 
+interface UpdateProductForm {
+  id: number | null;
+  name: string;
+  description: string;
+  brand: string;
+  price: string | number;
+  category: string;
+  releaseDate: string;
+  productAvailable: boolean;
+  stockQuantity: string | number;
+}
+
 const UpdateProduct = () => {
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const [imageFile, setImageFile] = useState(null);
-  const [imageFallbackUrl, setImageFallbackUrl] = useState(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imageFallbackUrl, setImageFallbackUrl] = useState<string | null>(null);
 
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<UpdateProductForm>({
     id: null,
     name: "",
     description: "",
@@ -28,7 +41,6 @@ const UpdateProduct = () => {
     stockQuantity: "",
   });
 
-  // create preview URL for picked file
   const previewUrl = useMemo(() => {
     if (!imageFile) return null;
     return URL.createObjectURL(imageFile);
@@ -41,17 +53,19 @@ const UpdateProduct = () => {
     };
   }, [previewUrl, imageFallbackUrl]);
 
-  const blobToFile = (blobData, fileName) =>
+  const blobToFile = (blobData: Blob, fileName: string) =>
     new File([blobData], fileName, { type: blobData.type || "image/jpeg" });
 
   useEffect(() => {
+    if (!id) return;
+
     const load = async () => {
       setLoading(true);
       setError("");
 
       try {
-        const res = await API.get(`/product/${id}`);
-        const p = res.data || {};
+        const res = await API.get<ProductItem>(`/product/${id}`);
+        const p = res.data || ({} as Partial<ProductItem>);
 
         setForm({
           id: p.id ?? Number(id),
@@ -65,14 +79,12 @@ const UpdateProduct = () => {
           stockQuantity: p.stockQuantity ?? "",
         });
 
-        // Try load image for preview
         try {
-          const imgRes = await API.get(`/product/${id}/image`, { responseType: "blob" });
+          const imgRes = await API.get<Blob>(`/product/${id}/image`, { responseType: "blob" });
           const fileName = p.imageName || `product-${id}.jpg`;
           const file = blobToFile(imgRes.data, fileName);
           setImageFile(file);
 
-          // Also store a preview URL that works even if file isn't picked again
           const url = URL.createObjectURL(imgRes.data);
           setImageFallbackUrl(url);
         } catch {
@@ -87,33 +99,33 @@ const UpdateProduct = () => {
       }
     };
 
-    load();
+    void load();
   }, [id]);
 
-  const onChange = (e) => {
+  const onChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const onToggle = (e) => {
+  const onToggle = (e: ChangeEvent<HTMLInputElement>) => {
     const { checked } = e.target;
     setForm((prev) => ({ ...prev, productAvailable: checked }));
   };
 
-  const onImage = (e) => {
+  const onImage = (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (f) setImageFile(f);
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!id) return;
     setSaving(true);
     setError("");
 
     try {
       const fd = new FormData();
 
-      // send image if user has one (or previously fetched)
       if (imageFile) fd.append("imageFile", imageFile);
 
       fd.append("product", new Blob([JSON.stringify(form)], { type: "application/json" }));
@@ -136,7 +148,6 @@ const UpdateProduct = () => {
   return (
     <div className="page">
       <div className="container py-4">
-        {/* Header */}
         <div className="up-header mb-3">
           <div>
             <h3 className="mb-1 fw-bold">Update product</h3>
@@ -157,16 +168,14 @@ const UpdateProduct = () => {
           </div>
         </div>
 
-        {/* Body */}
         {loading ? (
           <div className="up-card p-4 text-center text-muted">Loading…</div>
         ) : error ? (
           <div className="alert alert-danger">{error}</div>
         ) : (
           <div className="row g-4">
-            {/* Left: form */}
             <div className="col-lg-7">
-              <form id="update-form" onSubmit={handleSubmit} className="up-card p-3 p-md-4">
+              <form id="update-form" onSubmit={(e) => void handleSubmit(e)} className="up-card p-3 p-md-4">
                 <div className="up-section-title">Details</div>
 
                 <div className="row g-3">
@@ -223,12 +232,7 @@ const UpdateProduct = () => {
 
                   <div className="col-md-8">
                     <label className="form-label up-label">Category</label>
-                    <select
-                      className="form-select up-input"
-                      name="category"
-                      value={form.category}
-                      onChange={onChange}
-                    >
+                    <select className="form-select up-input" name="category" value={form.category} onChange={onChange}>
                       <option value="">Select category</option>
                       {CATEGORIES.map((c) => (
                         <option key={c} value={c}>
@@ -295,10 +299,8 @@ const UpdateProduct = () => {
               </form>
             </div>
 
-            {/* Right: image */}
             <div className="col-lg-5">
               <div className="up-card p-3 p-md-4">
-
                 <div className="d-flex align-items-center justify-content-between mb-2">
                   <div className="up-section-title" style={{ marginBottom: 0 }}>
                     Image
@@ -313,18 +315,14 @@ const UpdateProduct = () => {
                 <label className="form-label up-label">Upload Image</label>
                 <input className="form-control up-input" type="file" accept="image/*" onChange={onImage} />
 
-                <div className="up-hint mt-2">
-                  Tip: use JPG/PNG. Big images look better on the home grid.
-                </div>
+                <div className="up-hint mt-2">Tip: use JPG/PNG. Big images look better on the home grid.</div>
               </div>
             </div>
           </div>
         )}
       </div>
 
-      {/* Local styles (no global Bootstrap overrides) */}
       <style>{`
-        /* Compact UpdateProduct styles */
         .up-header {
           display: flex;
           align-items: center;

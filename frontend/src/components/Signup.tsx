@@ -1,14 +1,14 @@
-import React, { useState } from 'react';
-import API from '../axios';
-import { useNavigate } from 'react-router-dom';
+import { useState, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
+import API from "../axios";
 
 const Signup = () => {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  const submit = async (e) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     try {
@@ -16,8 +16,10 @@ const Signup = () => {
 
       navigate("/login");
       window.dispatchEvent(new Event("authChanged"));
-    } catch (error) {
-      setError(error.response?.data ?? "Signup failed");
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: unknown } };
+      const data = axiosErr?.response?.data;
+      setError(typeof data === "string" ? data : "Signup failed");
     }
   };
 
@@ -29,11 +31,16 @@ const Signup = () => {
         <form onSubmit={submit}>
           <div className="mb-2">
             <label className="form-label">Username</label>
-            <input className="form-control" value={username} onChange={e => setUsername(e.target.value)} />
+            <input className="form-control" value={username} onChange={(e) => setUsername(e.target.value)} />
           </div>
           <div className="mb-3">
             <label className="form-label">Password</label>
-            <input type="password" className="form-control" value={password} onChange={e => setPassword(e.target.value)} />
+            <input
+              type="password"
+              className="form-control"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </div>
           <button className="btn btn-primary">Create account</button>
         </form>

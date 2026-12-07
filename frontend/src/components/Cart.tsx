@@ -1,37 +1,36 @@
-import React, { useContext, useState, useEffect } from "react";
-import AppContext from "../Context/Context";
+import { useContext, useEffect, useState } from "react";
+import { Button } from "react-bootstrap";
+import { useNavigate } from "react-router-dom";
 import API from "../axios";
+import AppContext from "../Context/Context";
+import unplugged from "../assets/unplugged.png";
 import CheckoutPopup from "./CheckoutPopup";
-import { Button } from 'react-bootstrap';
-import { useNavigate } from 'react-router-dom';
+import type { CartItem, ProductItem } from "../types/models";
 
 const Cart = () => {
   const { cart, removeFromCart, clearCart } = useContext(AppContext);
   const navigate = useNavigate();
 
-  const [cartItems, setCartItems] = useState([]);
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [totalPrice, setTotalPrice] = useState(0);
-  const [cartImage, setCartImage] = useState([]);
   const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
     const role = localStorage.getItem("role");
-    if (role !== "ROLE_USER" && role !=="ROLE_ADMIN") 
-      navigate("/");
+    if (role !== "ROLE_USER" && role !== "ROLE_ADMIN") navigate("/");
   }, [navigate]);
 
-  // fetch product images and update cart items
   useEffect(() => {
     const fetchImagesAndUpdateCart = async () => {
       try {
-        const response = await API.get("/products");
+        const response = await API.get<ProductItem[]>("/products");
         const backendProductIds = response.data.map((p) => p.id);
 
         const validCartItems = cart.filter((item) => backendProductIds.includes(item.id));
         const itemsWithImages = await Promise.all(
           validCartItems.map(async (item) => {
             try {
-              const resp = await API.get(`/product/${item.id}/image`, { responseType: "blob" });
+              const resp = await API.get<Blob>(`/product/${item.id}/image`, { responseType: "blob" });
               const imageUrl = URL.createObjectURL(resp.data);
               return { ...item, imageUrl };
             } catch {
@@ -46,22 +45,16 @@ const Cart = () => {
       }
     };
 
-    if (cart.length) fetchImagesAndUpdateCart();
+    if (cart.length) void fetchImagesAndUpdateCart();
+    else setCartItems([]);
   }, [cart]);
 
-  // calculate total price whenever cart items change
   useEffect(() => {
     const total = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
     setTotalPrice(total);
   }, [cartItems]);
 
-  // turn blob to File
-  const convertUrlToFile = async (blobData, fileName) => {
-    return new File([blobData], fileName, { type: blobData.type });
-  };
-
-  // increase item quantity
-  const handleIncreaseQuantity = (itemId) => {
+  const handleIncreaseQuantity = (itemId: number) => {
     const newCartItems = cartItems.map((item) => {
       if (item.id === itemId) {
         if (item.quantity < item.stockQuantity) return { ...item, quantity: item.quantity + 1 };
@@ -72,22 +65,19 @@ const Cart = () => {
     setCartItems(newCartItems);
   };
 
-  // decrease item quantity
-  const handleDecreaseQuantity = (itemId) => {
+  const handleDecreaseQuantity = (itemId: number) => {
     const newCartItems = cartItems.map((item) =>
       item.id === itemId ? { ...item, quantity: Math.max(item.quantity - 1, 1) } : item
     );
     setCartItems(newCartItems);
   };
 
-  // remove item from cart
-  const handleRemoveFromCart = (itemId) => {
+  const handleRemoveFromCart = (itemId: number) => {
     if (!window.confirm("Remove this item from cart?")) return;
     removeFromCart(itemId);
     setCartItems(cartItems.filter((item) => item.id !== itemId));
   };
 
-  // checkout and update backend stock
   const handleCheckout = async () => {
     const token = localStorage.getItem("token");
     if (!token) {
@@ -97,12 +87,11 @@ const Cart = () => {
 
     try {
       for (const item of cartItems) {
-        const { imageUrl, imageName, imageData, imageType, quantity, ...rest } = item;
-        const updatedStockQuantity = item.stockQuantity - item.quantity;
+        const { imageUrl: _url, imageName: _name, imageData: _data, imageType: _type, quantity, ...rest } = item;
+        const updatedStockQuantity = item.stockQuantity - quantity;
         const updatedProductData = { ...rest, stockQuantity: updatedStockQuantity };
 
         const formData = new FormData();
-        if (cartImage) formData.append("imageFile", cartImage);
         formData.append("product", new Blob([JSON.stringify(updatedProductData)], { type: "application/json" }));
 
         await API.put(`/product/${item.id}`, formData, {
@@ -129,15 +118,21 @@ const Cart = () => {
             {cartItems.map((item) => (
               <div key={item.id} className="card mb-3">
                 <div className="row g-0 align-items-center">
-                  <div className="col-4 col-md-3" style={{ maxHeight: 140, overflow: 'hidden' }}>
-                    <img src={item.imageUrl || '/assets/unplugged.png'} alt={item.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <div className="col-4 col-md-3" style={{ maxHeight: 140, overflow: "hidden" }}>
+                    <img
+                      src={item.imageUrl || unplugged}
+                      alt={item.name}
+                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                    />
                   </div>
                   <div className="col-8 col-md-9">
                     <div className="card-body d-flex flex-column">
                       <div className="d-flex justify-content-between align-items-start">
                         <div>
                           <h6 className="card-title mb-1">{item.name}</h6>
-                          <p className="text-muted mb-0" style={{ fontSize: '.9rem' }}>{item.brand}</p>
+                          <p className="text-muted mb-0" style={{ fontSize: ".9rem" }}>
+                            {item.brand}
+                          </p>
                         </div>
                         <button className="btn btn-sm btn-outline-danger" onClick={() => handleRemoveFromCart(item.id)}>
                           <i className="bi bi-trash3-fill"></i>
@@ -174,7 +169,9 @@ const Cart = () => {
                 <div>Total</div>
                 <div style={{ fontWeight: 800 }}>${totalPrice.toFixed(2)}</div>
               </div>
-              <Button variant="primary" className="w-100 mt-2" onClick={() => setShowModal(true)}>Checkout</Button>
+              <Button variant="primary" className="w-100 mt-2" onClick={() => setShowModal(true)}>
+                Checkout
+              </Button>
             </div>
           </div>
         </div>

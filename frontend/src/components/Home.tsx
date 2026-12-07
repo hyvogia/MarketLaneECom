@@ -1,28 +1,33 @@
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import API from "../axios";
 import AppContext from "../Context/Context";
 import unplugged from "../assets/unplugged.png";
 import AddedToCartModal from "./AddedToCartModal";
+import type { ProductItem } from "../types/models";
 
-const Home = ({ selectedCategory }) => {
+interface HomeProps {
+  selectedCategory: string;
+}
+
+const Home = ({ selectedCategory }: HomeProps) => {
   const { data, isError, addToCart, refreshData } = useContext(AppContext);
 
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState<ProductItem[]>([]);
   const [isDataFetched, setIsDataFetched] = useState(false);
   const [showAddedModal, setShowAddedModal] = useState(false);
-  const [addedProduct, setAddedProduct] = useState(null);
+  const [addedProduct, setAddedProduct] = useState<ProductItem | null>(null);
 
-  //fetch products when components mounts
   useEffect(() => {
     if (!isDataFetched) {
-      refreshData();
+      void refreshData();
       setIsDataFetched(true);
     }
   }, [isDataFetched, refreshData]);
 
   useEffect(() => {
-    //fetch image
+    let createdUrls: string[] = [];
+
     const loadProductImages = async () => {
       if (!data || data.length === 0) {
         setProducts([]);
@@ -32,10 +37,11 @@ const Home = ({ selectedCategory }) => {
       const updatedProducts = await Promise.all(
         data.map(async (product) => {
           try {
-            const response = await API.get(`/product/${product.id}/image`, {
+            const response = await API.get<Blob>(`/product/${product.id}/image`, {
               responseType: "blob",
             });
             const imageUrl = URL.createObjectURL(response.data);
+            createdUrls.push(imageUrl);
             return { ...product, imageUrl };
           } catch (error) {
             console.error("Error fetching product image:", product.id, error);
@@ -47,11 +53,11 @@ const Home = ({ selectedCategory }) => {
       setProducts(updatedProducts);
     };
 
-    loadProductImages();
+    void loadProductImages();
 
     return () => {
-      products.forEach((p) => {
-        if (p?.imageUrl?.startsWith("blob:")) URL.revokeObjectURL(p.imageUrl);
+      createdUrls.forEach((url) => {
+        if (url.startsWith("blob:")) URL.revokeObjectURL(url);
       });
     };
   }, [data]);
@@ -61,7 +67,7 @@ const Home = ({ selectedCategory }) => {
     return products.filter((p) => p.category === selectedCategory);
   }, [products, selectedCategory]);
 
-  const formatPrice = (value) => {
+  const formatPrice = (value: number) => {
     const number = Number(value);
     if (Number.isNaN(number)) return `$${value}`;
     return number.toLocaleString(undefined, { style: "currency", currency: "USD" });
@@ -137,7 +143,7 @@ const Home = ({ selectedCategory }) => {
                           <button
                             className="btn btn-primary btn-sm btn-pill"
                             onClick={(e) => {
-                              e.preventDefault(); // don't navigate when adding
+                              e.preventDefault();
                               e.stopPropagation();
                               addToCart(product);
                               setAddedProduct(product);

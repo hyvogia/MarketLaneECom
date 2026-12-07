@@ -8,9 +8,13 @@ interface AddedToCartModalProps {
   onClose: () => void;
 }
 
-const AddedToCartModal = ({ show, product, onClose }: AddedToCartModalProps) => {
+function AddedToCartModal({ show, product, onClose }: AddedToCartModalProps) {
   const navigate = useNavigate();
   if (!show) return null;
+
+  function goToCart() {
+    navigate("/cart");
+  }
 
   return (
     <div className="modal fade show" style={{ display: "block", background: "rgba(0,0,0,0.4)" }}>
@@ -22,31 +26,21 @@ const AddedToCartModal = ({ show, product, onClose }: AddedToCartModalProps) => 
           </div>
           <div className="modal-body">
             <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-              <img
-                src={product?.imageUrl || unplugged}
-                alt={product?.name || "Product"}
-                style={{ width: 64, height: 64, objectFit: "cover", borderRadius: 6 }}
-              />
+              <img src={product?.imageUrl || unplugged} alt={product?.name || "Product"} style={{ width: 64, height: 64, objectFit: "cover", borderRadius: 6 }} />
               <div>
                 <div style={{ fontWeight: 700 }}>{product?.name}</div>
-                <div className="text-muted" style={{ fontSize: ".9rem" }}>
-                  ${product?.price}
-                </div>
+                <div className="text-muted" style={{ fontSize: ".9rem" }}>${product?.price}</div>
               </div>
             </div>
           </div>
           <div className="modal-footer">
-            <button className="btn btn-secondary" onClick={onClose}>
-              Continue shopping
-            </button>
-            <button className="btn btn-primary" onClick={() => navigate("/cart")}>
-              Go to cart
-            </button>
+            <button className="btn btn-secondary" onClick={onClose}>Continue shopping</button>
+            <button className="btn btn-primary" onClick={goToCart}>Go to cart</button>
           </div>
         </div>
       </div>
     </div>
   );
-};
+}
 
 export default AddedToCartModal;

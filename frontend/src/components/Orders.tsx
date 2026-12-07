@@ -4,58 +4,61 @@ import API from "../axios";
 import unplugged from "../assets/unplugged.png";
 import type { PurchasedItem } from "../types/models";
 
-const Orders = () => {
+function Orders() {
   const navigate = useNavigate();
   const [items, setItems] = useState<PurchasedItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      navigate("/login");
-      return;
-    }
-
-    const createdUrls: string[] = [];
-
-    const loadOrders = async () => {
-      setLoading(true);
-      setError("");
-
-      try {
-        const res = await API.get<PurchasedItem[]>("/orders/library");
-        const libraryItems = res.data || [];
-
-        const withImages = await Promise.all(
-          libraryItems.map(async (item) => {
-            try {
-              const imgRes = await API.get<Blob>(`/product/${item.productId}/image`, { responseType: "blob" });
-              const imageUrl = URL.createObjectURL(imgRes.data);
-              createdUrls.push(imageUrl);
-              return { ...item, imageUrl };
-            } catch {
-              return { ...item, imageUrl: unplugged };
-            }
-          })
-        );
-
-        setItems(withImages);
-      } catch {
-        setError("Failed to load your purchased games.");
-      } finally {
-        setLoading(false);
+  useEffect(
+    function () {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        navigate("/login");
+        return;
       }
-    };
 
-    void loadOrders();
+      const createdUrls: string[] = [];
 
-    return () => {
-      createdUrls.forEach((url) => {
-        if (url.startsWith("blob:")) URL.revokeObjectURL(url);
-      });
-    };
-  }, [navigate]);
+      async function loadOrders() {
+        setLoading(true);
+        setError("");
+
+        try {
+          const res = await API.get<PurchasedItem[]>("/orders/library");
+          const libraryItems = res.data || [];
+
+          const withImages = await Promise.all(
+            libraryItems.map(async function (item) {
+              try {
+                const imgRes = await API.get<Blob>(`/product/${item.productId}/image`, { responseType: "blob" });
+                const imageUrl = URL.createObjectURL(imgRes.data);
+                createdUrls.push(imageUrl);
+                return { ...item, imageUrl };
+              } catch {
+                return { ...item, imageUrl: unplugged };
+              }
+            })
+          );
+
+          setItems(withImages);
+        } catch {
+          setError("Failed to load your purchased games.");
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      void loadOrders();
+
+      return function () {
+        createdUrls.forEach(function (url) {
+          if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+        });
+      };
+    },
+    [navigate]
+  );
 
   let content;
   if (loading) {
@@ -73,7 +76,7 @@ const Orders = () => {
   } else {
     content = (
       <div className="row g-3">
-        {items.map((item) => {
+        {items.map(function (item) {
           let orderLabel = "";
           if (item.orderId !== null) {
             orderLabel = `Order #${item.orderId}`;
@@ -130,6 +133,6 @@ const Orders = () => {
       </div>
     </div>
   );
-};
+}
 
 export default Orders;

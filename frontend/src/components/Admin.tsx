@@ -4,16 +4,16 @@ import API from "../axios";
 import unplugged from "../assets/unplugged.png";
 import type { AnalyticsSummary, ProductItem, UserSummary } from "../types/models";
 
-const extractErrorMessage = (err: unknown, fallback: string): string => {
+function extractErrorMessage(err: unknown, fallback: string): string {
   const axiosErr = err as { response?: { data?: unknown } };
   const data = axiosErr?.response?.data;
   if (typeof data === "string" && data) {
     return data;
   }
   return fallback;
-};
+}
 
-const Admin = () => {
+function Admin() {
   const navigate = useNavigate();
   const [users, setUsers] = useState<UserSummary[]>([]);
   const [products, setProducts] = useState<ProductItem[]>([]);
@@ -21,7 +21,7 @@ const Admin = () => {
   const [newUser, setNewUser] = useState({ username: "", password: "", role: "ROLE_USER" });
   const [error, setError] = useState("");
 
-  const fetchData = async () => {
+  async function fetchData() {
     try {
       const [usersRes, productsRes, analyticsRes] = await Promise.all([
         API.get<UserSummary[]>("/admin/users"),
@@ -33,7 +33,7 @@ const Admin = () => {
       const backendProducts = productsRes.data || [];
 
       const productsWithImages = await Promise.all(
-        backendProducts.map(async (p) => {
+        backendProducts.map(async function (p) {
           try {
             const resp = await API.get<Blob>(`/product/${p.id}/image`, { responseType: "blob" });
             const imageUrl = URL.createObjectURL(resp.data);
@@ -50,25 +50,31 @@ const Admin = () => {
     } catch (err: unknown) {
       setError(extractErrorMessage(err, "Failed to load admin data"));
     }
-  };
+  }
 
-  useEffect(() => {
-    if (localStorage.getItem("role") !== "ROLE_ADMIN") {
-      navigate("/");
-      return;
-    }
-    void fetchData();
-  }, [navigate]);
+  useEffect(
+    function () {
+      if (localStorage.getItem("role") !== "ROLE_ADMIN") {
+        navigate("/");
+        return;
+      }
+      void fetchData();
+    },
+    [navigate]
+  );
 
-  useEffect(() => {
-    return () => {
-      products.forEach((p) => {
-        if (p?.imageUrl?.startsWith("blob:")) URL.revokeObjectURL(p.imageUrl);
-      });
-    };
-  }, [products]);
+  useEffect(
+    function () {
+      return function () {
+        products.forEach(function (p) {
+          if (p?.imageUrl?.startsWith("blob:")) URL.revokeObjectURL(p.imageUrl);
+        });
+      };
+    },
+    [products]
+  );
 
-  const createUser = async (e: FormEvent<HTMLFormElement>) => {
+  async function createUser(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     try {
       await API.post("/admin/users", newUser);
@@ -77,28 +83,30 @@ const Admin = () => {
     } catch (err: unknown) {
       setError(extractErrorMessage(err, "Failed to create user"));
     }
-  };
+  }
 
-  const toggleUserStatus = async (user: UserSummary) => {
+  async function toggleUserStatus(user: UserSummary) {
     try {
       await API.patch(`/admin/users/${user.id}/status`, { active: !user.active });
       await fetchData();
     } catch (err: unknown) {
       setError(extractErrorMessage(err, "Failed to update user status"));
     }
-  };
+  }
 
-  const updateUserRole = async (user: UserSummary, role: string) => {
+  async function updateUserRole(user: UserSummary, role: string) {
     try {
       await API.patch(`/admin/users/${user.id}/role`, { role });
       await fetchData();
     } catch (err: unknown) {
       setError(extractErrorMessage(err, "Failed to update user role"));
     }
-  };
+  }
 
-  const deleteUser = async (id: number) => {
-    const user = users.find((u) => u.id === id);
+  async function deleteUser(id: number) {
+    const user = users.find(function (u) {
+      return u.id === id;
+    });
     const username = user?.username;
     if (!window.confirm(`Delete user ${username || id}? This cannot be undone.`)) return;
 
@@ -116,9 +124,9 @@ const Admin = () => {
     } catch (err: unknown) {
       setError(extractErrorMessage(err, "Failed to delete user"));
     }
-  };
+  }
 
-  const deleteProduct = async (id: number) => {
+  async function deleteProduct(id: number) {
     if (!window.confirm("Delete this product? This cannot be undone.")) return;
 
     try {
@@ -127,7 +135,7 @@ const Admin = () => {
     } catch (err: unknown) {
       setError(extractErrorMessage(err, "Failed to delete product"));
     }
-  };
+  }
 
   let errorAlert = null;
   if (error) {
@@ -153,7 +161,7 @@ const Admin = () => {
   } else {
     usersContent = (
       <div className="d-flex flex-column gap-2">
-        {users.map((u) => {
+        {users.map(function (u) {
           let toggleBtnClass = "btn btn-sm border-0 p-1 text-success";
           let toggleIconClass = "fa-solid fa-toggle-on fs-4";
           let toggleTitle = "Active — click to deactivate";
@@ -170,15 +178,15 @@ const Admin = () => {
               <div style={{ width: 38, height: 38, borderRadius: 8, background: "#f1f3f5", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>{u.username?.charAt(0).toUpperCase()}</div>
               <div className="flex-grow-1">
                 <div style={{ fontWeight: 700 }}>{u.username}</div>
-                <select className="form-select form-select-sm mt-1" style={{ width: 130 }} value={u.role} onChange={(e) => void updateUserRole(u, e.target.value)}>
+                <select className="form-select form-select-sm mt-1" style={{ width: 130 }} value={u.role} onChange={function (e) { void updateUserRole(u, e.target.value); }}>
                   <option value="ROLE_USER">User</option>
                   <option value="ROLE_SELLER">Seller</option>
                   <option value="ROLE_ADMIN">Admin</option>
                 </select>
               </div>
               <div className="d-flex align-items-center gap-2">
-                <button className={toggleBtnClass} onClick={() => void toggleUserStatus(u)} title={toggleTitle} aria-label={toggleAriaLabel}><i className={toggleIconClass}></i></button>
-                <button className="btn btn-sm btn-outline-danger" onClick={() => void deleteUser(u.id)} title="Delete user" aria-label="Delete user"><i className="fa-solid fa-trash"></i></button>
+                <button className={toggleBtnClass} onClick={function () { void toggleUserStatus(u); }} title={toggleTitle} aria-label={toggleAriaLabel}><i className={toggleIconClass}></i></button>
+                <button className="btn btn-sm btn-outline-danger" onClick={function () { void deleteUser(u.id); }} title="Delete user" aria-label="Delete user"><i className="fa-solid fa-trash"></i></button>
               </div>
             </div>
           );
@@ -193,7 +201,7 @@ const Admin = () => {
   } else {
     productsContent = (
       <div className="d-flex flex-column gap-2">
-        {products.map((p) => {
+        {products.map(function (p) {
           let categoryLabel = "General";
           if (p.category) {
             categoryLabel = p.category;
@@ -207,7 +215,7 @@ const Admin = () => {
                 <div className="text-muted" style={{ fontSize: ".85rem" }}>{categoryLabel}</div>
               </div>
               <div style={{ textAlign: "right", marginRight: 8 }}>${Number(p.price).toFixed(2)}</div>
-              <div><button className="btn btn-sm btn-danger" onClick={() => void deleteProduct(p.id)}>Delete</button></div>
+              <div><button className="btn btn-sm btn-danger" onClick={function () { void deleteProduct(p.id); }}>Delete</button></div>
             </div>
           );
         })}
@@ -222,11 +230,11 @@ const Admin = () => {
           <div className="card p-3">
             <h5>New User</h5>
             {errorAlert}
-            <form onSubmit={(e) => void createUser(e)}>
-              <div className="mb-2"><input className="form-control" placeholder="username" value={newUser.username} onChange={(e) => setNewUser({ ...newUser, username: e.target.value })} /></div>
-              <div className="mb-2"><input type="password" className="form-control" placeholder="password" value={newUser.password} onChange={(e) => setNewUser({ ...newUser, password: e.target.value })} /></div>
+            <form onSubmit={function (e) { void createUser(e); }}>
+              <div className="mb-2"><input className="form-control" placeholder="username" value={newUser.username} onChange={function (e) { setNewUser({ ...newUser, username: e.target.value }); }} /></div>
+              <div className="mb-2"><input type="password" className="form-control" placeholder="password" value={newUser.password} onChange={function (e) { setNewUser({ ...newUser, password: e.target.value }); }} /></div>
               <div className="mb-2">
-                <select className="form-select" value={newUser.role} onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}>
+                <select className="form-select" value={newUser.role} onChange={function (e) { setNewUser({ ...newUser, role: e.target.value }); }}>
                   <option value="ROLE_USER">User</option>
                   <option value="ROLE_SELLER">Seller</option>
                   <option value="ROLE_ADMIN">Admin</option>
@@ -262,6 +270,6 @@ const Admin = () => {
       </div>
     </div>
   );
-};
+}
 
 export default Admin;

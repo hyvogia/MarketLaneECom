@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import API from "../axios";
 import AppContext from "../Context/Context";
@@ -10,7 +10,13 @@ interface HomeProps {
   selectedCategory: string;
 }
 
-const Home = ({ selectedCategory }: HomeProps) => {
+function formatPrice(value: number): string {
+  const number = Number(value);
+  if (Number.isNaN(number)) return `$${value}`;
+  return number.toLocaleString(undefined, { style: "currency", currency: "USD" });
+}
+
+function Home({ selectedCategory }: HomeProps) {
   const { data, isError, cart, ownedProductIds, addToCart, refreshData } = useContext(AppContext);
 
   const [products, setProducts] = useState<ProductItem[]>([]);
@@ -18,58 +24,67 @@ const Home = ({ selectedCategory }: HomeProps) => {
   const [showAddedModal, setShowAddedModal] = useState(false);
   const [addedProduct, setAddedProduct] = useState<ProductItem | null>(null);
 
-  useEffect(() => {
-    if (!isDataFetched) {
-      void refreshData();
-      setIsDataFetched(true);
-    }
-  }, [isDataFetched, refreshData]);
+  useEffect(
+    function () {
+      if (!isDataFetched) {
+        void refreshData();
+        setIsDataFetched(true);
+      }
+    },
+    [isDataFetched, refreshData]
+  );
 
-  useEffect(() => {
-    const createdUrls: string[] = [];
+  useEffect(
+    function () {
+      const createdUrls: string[] = [];
 
-    const loadProductImages = async () => {
-      if (!data || data.length === 0) {
-        setProducts([]);
-        return;
+      async function loadProductImages() {
+        if (!data || data.length === 0) {
+          setProducts([]);
+          return;
+        }
+
+        const updatedProducts = await Promise.all(
+          data.map(async function (product) {
+            try {
+              const response = await API.get<Blob>(`/product/${product.id}/image`, { responseType: "blob" });
+              const imageUrl = URL.createObjectURL(response.data);
+              createdUrls.push(imageUrl);
+              return { ...product, imageUrl };
+            } catch (error) {
+              console.error("Error fetching product image:", product.id, error);
+              return { ...product, imageUrl: unplugged };
+            }
+          })
+        );
+
+        setProducts(updatedProducts);
       }
 
-      const updatedProducts = await Promise.all(
-        data.map(async (product) => {
-          try {
-            const response = await API.get<Blob>(`/product/${product.id}/image`, { responseType: "blob" });
-            const imageUrl = URL.createObjectURL(response.data);
-            createdUrls.push(imageUrl);
-            return { ...product, imageUrl };
-          } catch (error) {
-            console.error("Error fetching product image:", product.id, error);
-            return { ...product, imageUrl: unplugged };
-          }
-        })
-      );
+      void loadProductImages();
 
-      setProducts(updatedProducts);
-    };
+      return function () {
+        createdUrls.forEach(function (url) {
+          if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+        });
+      };
+    },
+    [data]
+  );
 
-    void loadProductImages();
-
-    return () => {
-      createdUrls.forEach((url) => {
-        if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+  const filteredProducts = useMemo(
+    function () {
+      if (!selectedCategory) return products;
+      return products.filter(function (p) {
+        return p.category === selectedCategory;
       });
-    };
-  }, [data]);
+    },
+    [products, selectedCategory]
+  );
 
-  const filteredProducts = useMemo(() => {
-    if (!selectedCategory) return products;
-    return products.filter((p) => p.category === selectedCategory);
-  }, [products, selectedCategory]);
-
-  const formatPrice = (value: number) => {
-    const number = Number(value);
-    if (Number.isNaN(number)) return `$${value}`;
-    return number.toLocaleString(undefined, { style: "currency", currency: "USD" });
-  };
+  function closeModal() {
+    setShowAddedModal(false);
+  }
 
   if (isError) {
     return (
@@ -107,10 +122,12 @@ const Home = ({ selectedCategory }: HomeProps) => {
   } else {
     productGrid = (
       <div className="row g-4">
-        {filteredProducts.map((product) => {
+        {filteredProducts.map(function (product) {
           const { id, brand, name, price, productAvailable, imageUrl, category } = product;
           const isOwned = ownedProductIds.includes(id);
-          const isInCart = cart.some((item) => item.id === id);
+          const isInCart = cart.some(function (item) {
+            return item.id === id;
+          });
 
           let categoryLabel = "General";
           if (category) {
@@ -144,13 +161,13 @@ const Home = ({ selectedCategory }: HomeProps) => {
             buttonDisabled = true;
           }
 
-          const handleAdd = (e: React.MouseEvent<HTMLButtonElement>) => {
+          function handleAdd(e: MouseEvent<HTMLButtonElement>) {
             e.preventDefault();
             e.stopPropagation();
             addToCart(product);
             setAddedProduct(product);
             setShowAddedModal(true);
-          };
+          }
 
           return (
             <div className="col-12 col-sm-6 col-md-4 col-lg-3" key={id}>
@@ -195,9 +212,9 @@ const Home = ({ selectedCategory }: HomeProps) => {
         </div>
         {productGrid}
       </div>
-      <AddedToCartModal show={showAddedModal} product={addedProduct} onClose={() => setShowAddedModal(false)} />
+      <AddedToCartModal show={showAddedModal} product={addedProduct} onClose={closeModal} />
     </div>
   );
-};
+}
 
 export default Home;

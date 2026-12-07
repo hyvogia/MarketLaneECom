@@ -7,16 +7,16 @@ import type { ProductItem, SellerOrderItem } from "../types/models";
 
 const ORDER_STATUSES = ["PENDING", "PROCESSING", "FULFILLED", "CANCELLED"];
 
-const extractError = (err: unknown, fallback: string): string => {
+function extractError(err: unknown, fallback: string): string {
   const axiosErr = err as { response?: { data?: unknown } };
   const data = axiosErr?.response?.data;
   if (typeof data === "string" && data) {
     return data;
   }
   return fallback;
-};
+}
 
-const Seller = () => {
+function Seller() {
   const navigate = useNavigate();
   const { refreshData } = useContext(AppContext);
   const [products, setProducts] = useState<ProductItem[]>([]);
@@ -24,7 +24,7 @@ const Seller = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const loadSellerData = useCallback(async () => {
+  const loadSellerData = useCallback(async function () {
     try {
       const [productsRes, ordersRes] = await Promise.all([
         API.get<ProductItem[]>("/seller/products"),
@@ -33,7 +33,7 @@ const Seller = () => {
 
       const rawProducts = productsRes.data || [];
       const withImages = await Promise.all(
-        rawProducts.map(async (p) => {
+        rawProducts.map(async function (p) {
           try {
             const resp = await API.get<Blob>(`/product/${p.id}/image`, { responseType: "blob" });
             const imageUrl = URL.createObjectURL(resp.data);
@@ -54,24 +54,30 @@ const Seller = () => {
     }
   }, []);
 
-  useEffect(() => {
-    const role = localStorage.getItem("role");
-    if (role !== "ROLE_SELLER" && role !== "ROLE_ADMIN") {
-      navigate("/");
-      return;
-    }
-    void loadSellerData();
-  }, [navigate, loadSellerData]);
+  useEffect(
+    function () {
+      const role = localStorage.getItem("role");
+      if (role !== "ROLE_SELLER" && role !== "ROLE_ADMIN") {
+        navigate("/");
+        return;
+      }
+      void loadSellerData();
+    },
+    [navigate, loadSellerData]
+  );
 
-  useEffect(() => {
-    return () => {
-      products.forEach((p) => {
-        if (p?.imageUrl?.startsWith("blob:")) URL.revokeObjectURL(p.imageUrl);
-      });
-    };
-  }, [products]);
+  useEffect(
+    function () {
+      return function () {
+        products.forEach(function (p) {
+          if (p?.imageUrl?.startsWith("blob:")) URL.revokeObjectURL(p.imageUrl);
+        });
+      };
+    },
+    [products]
+  );
 
-  const handleDeleteProduct = async (id: number) => {
+  async function handleDeleteProduct(id: number) {
     if (!window.confirm("Delete this product listing? This cannot be undone.")) return;
     try {
       await API.delete(`/product/${id}`);
@@ -79,16 +85,16 @@ const Seller = () => {
     } catch (err: unknown) {
       setError(extractError(err, "Failed to delete product"));
     }
-  };
+  }
 
-  const handleStatusChange = async (orderId: number, status: string) => {
+  async function handleStatusChange(orderId: number, status: string) {
     try {
       await API.patch(`/seller/orders/${orderId}/status`, { status });
       await loadSellerData();
     } catch (err: unknown) {
       setError(extractError(err, "Failed to update order status"));
     }
-  };
+  }
 
   let errorBanner = null;
   if (error) {
@@ -103,7 +109,7 @@ const Seller = () => {
   } else {
     listingsSection = (
       <div className="row g-3">
-        {products.map((p) => {
+        {products.map(function (p) {
           let stockLabel = `${p.stockQuantity} copies left`;
           let stockBadgeClass = "badge bg-success-subtle text-success border border-success-subtle";
           if (!p.productAvailable || p.stockQuantity <= 0) {
@@ -130,7 +136,7 @@ const Seller = () => {
                   </div>
                   <div className="d-flex gap-2">
                     <Link to={`/product/update/${p.id}`} className="btn btn-sm btn-outline-secondary">Edit</Link>
-                    <button className="btn btn-sm btn-danger" onClick={() => void handleDeleteProduct(p.id)}>Delete</button>
+                    <button className="btn btn-sm btn-danger" onClick={function () { void handleDeleteProduct(p.id); }}>Delete</button>
                   </div>
                 </div>
               </div>
@@ -149,7 +155,7 @@ const Seller = () => {
   } else {
     ordersSection = (
       <div className="d-flex flex-column gap-2">
-        {orders.map((o) => {
+        {orders.map(function (o) {
           let orderDate = "N/A";
           if (o.createdAt) {
             orderDate = new Date(o.createdAt).toLocaleString();
@@ -164,10 +170,10 @@ const Seller = () => {
               </div>
               <div className="d-flex align-items-center gap-2">
                 <label className="text-muted mb-0" style={{ fontSize: ".85rem" }}>Status</label>
-                <select className="form-select form-select-sm" style={{ width: 150 }} value={o.orderStatus} onChange={(e) => void handleStatusChange(o.orderId, e.target.value)}>
-                  {ORDER_STATUSES.map((status) => (
-                    <option key={status} value={status}>{status}</option>
-                  ))}
+                <select className="form-select form-select-sm" style={{ width: 150 }} value={o.orderStatus} onChange={function (e) { void handleStatusChange(o.orderId, e.target.value); }}>
+                  {ORDER_STATUSES.map(function (status) {
+                    return <option key={status} value={status}>{status}</option>;
+                  })}
                 </select>
               </div>
             </div>
@@ -199,6 +205,6 @@ const Seller = () => {
       </div>
     </div>
   );
-};
+}
 
 export default Seller;

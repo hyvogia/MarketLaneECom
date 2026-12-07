@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState, type ChangeEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../axios";
 import AppContext from "../Context/Context";
@@ -8,9 +8,11 @@ interface NavbarProps {
   onSelectCategory: (category: string) => void;
 }
 
-const Navbar = ({ onSelectCategory }: NavbarProps) => {
-  const getInitialTheme = () => localStorage.getItem("theme") || "light-theme";
+function getInitialTheme() {
+  return localStorage.getItem("theme") || "light-theme";
+}
 
+function Navbar({ onSelectCategory }: NavbarProps) {
   const [theme] = useState(getInitialTheme);
   const [input, setInput] = useState("");
   const [searchResults, setSearchResults] = useState<ProductItem[]>([]);
@@ -23,17 +25,17 @@ const Navbar = ({ onSelectCategory }: NavbarProps) => {
   const [isAuthenticated, setIsAuthenticated] = useState(Boolean(localStorage.getItem("token")));
   const [role, setRole] = useState(localStorage.getItem("role") || "");
 
-  useEffect(() => {
-    const onStorageOrAuthChanged = () => {
+  useEffect(function () {
+    function onStorageOrAuthChanged() {
       setIsAuthenticated(Boolean(localStorage.getItem("token")));
       setUsername(localStorage.getItem("username") || "");
       setRole(localStorage.getItem("role") || "");
-    };
+    }
 
     window.addEventListener("storage", onStorageOrAuthChanged);
     window.addEventListener("authChanged", onStorageOrAuthChanged);
 
-    void (async () => {
+    void (async function () {
       try {
         const response = await API.get<ProductItem[]>("/products");
         setSearchResults(response.data || []);
@@ -42,13 +44,13 @@ const Navbar = ({ onSelectCategory }: NavbarProps) => {
       }
     })();
 
-    return () => {
+    return function () {
       window.removeEventListener("storage", onStorageOrAuthChanged);
       window.removeEventListener("authChanged", onStorageOrAuthChanged);
     };
   }, []);
 
-  const handleChange = async (value: string) => {
+  async function handleChange(value: string) {
     setInput(value);
 
     if (value.length >= 1) {
@@ -66,9 +68,13 @@ const Navbar = ({ onSelectCategory }: NavbarProps) => {
       setSearchResults([]);
       setNoResults(false);
     }
-  };
+  }
 
-  const handleCategorySelect = (category: string) => {
+  function handleSearchInput(e: ChangeEvent<HTMLInputElement>) {
+    void handleChange(e.target.value);
+  }
+
+  function handleCategorySelect(category: string) {
     onSelectCategory(category);
     try {
       void refreshData(category);
@@ -76,9 +82,9 @@ const Navbar = ({ onSelectCategory }: NavbarProps) => {
       console.error("Error refreshing data by category:", err);
     }
     navigate("/");
-  };
+  }
 
-  const handleLogout = () => {
+  function handleLogout() {
     localStorage.removeItem("token");
     localStorage.removeItem("username");
     localStorage.removeItem("role");
@@ -91,11 +97,14 @@ const Navbar = ({ onSelectCategory }: NavbarProps) => {
     window.dispatchEvent(new Event("authChanged"));
     void refreshData();
     navigate("/");
-  };
+  }
 
-  useEffect(() => {
-    document.body.className = theme;
-  }, [theme]);
+  useEffect(
+    function () {
+      document.body.className = theme;
+    },
+    [theme]
+  );
 
   const categories = ["RPG", "Action", "Indie", "Strategy", "Simulation", "Adventure"];
 
@@ -161,11 +170,13 @@ const Navbar = ({ onSelectCategory }: NavbarProps) => {
   if (showSearchResults) {
     let searchContent = null;
     if (searchResults.length > 0) {
-      searchContent = searchResults.map((result) => (
-        <li key={result.id} className="list-group-item">
-          <a href={`/product/${result.id}`} className="search-result-link"><span>{result.name}</span></a>
-        </li>
-      ));
+      searchContent = searchResults.map(function (result) {
+        return (
+          <li key={result.id} className="list-group-item">
+            <a href={`/product/${result.id}`} className="search-result-link"><span>{result.name}</span></a>
+          </li>
+        );
+      });
     } else if (noResults) {
       searchContent = <p className="no-results-message">No Product with such Name</p>;
     }
@@ -187,14 +198,14 @@ const Navbar = ({ onSelectCategory }: NavbarProps) => {
               <li className="nav-item dropdown">
                 <a className="nav-link dropdown-toggle" href="/" role="button" data-bs-toggle="dropdown" aria-expanded="false">Categories</a>
                 <ul className="dropdown-menu">
-                  <li><button className="dropdown-item" onClick={() => handleCategorySelect("")}>All Categories</button></li>
-                  {categories.map((category) => (
-                    <li key={category}><button className="dropdown-item" onClick={() => handleCategorySelect(category)}>{category}</button></li>
-                  ))}
+                  <li><button className="dropdown-item" onClick={function () { handleCategorySelect(""); }}>All Categories</button></li>
+                  {categories.map(function (category) {
+                    return <li key={category}><button className="dropdown-item" onClick={function () { handleCategorySelect(category); }}>{category}</button></li>;
+                  })}
                 </ul>
               </li>
               <li className="nav-item position-relative ms-lg-2 d-flex align-items-center">
-                <input className="form-control" type="search" placeholder="Search" aria-label="Search" value={input} onChange={(e) => void handleChange(e.target.value)} />
+                <input className="form-control" type="search" placeholder="Search" aria-label="Search" value={input} onChange={handleSearchInput} />
                 {searchDropdown}
               </li>
             </ul>
@@ -214,6 +225,6 @@ const Navbar = ({ onSelectCategory }: NavbarProps) => {
       </nav>
     </header>
   );
-};
+}
 
 export default Navbar;

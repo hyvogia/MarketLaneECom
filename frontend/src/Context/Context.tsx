@@ -21,14 +21,14 @@ const AppContext = createContext<AppContextValue>({
   cart: [],
   credit: null,
   ownedProductIds: [],
-  addToCart: () => {},
-  removeFromCart: () => {},
-  refreshData: async () => {},
-  refreshAccountState: async () => {},
-  clearCart: () => {},
+  addToCart: function () {},
+  removeFromCart: function () {},
+  refreshData: async function () {},
+  refreshAccountState: async function () {},
+  clearCart: function () {},
 });
 
-const readStoredCart = (): CartItem[] => {
+function readStoredCart(): CartItem[] {
   try {
     const raw = localStorage.getItem("cart");
     if (raw) {
@@ -38,16 +38,16 @@ const readStoredCart = (): CartItem[] => {
   } catch {
     return [];
   }
-};
+}
 
-export const AppProvider = ({ children }: { children: ReactNode }) => {
+export function AppProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<ProductItem[]>([]);
   const [isError, setIsError] = useState("");
   const [cart, setCart] = useState<CartItem[]>(readStoredCart);
   const [credit, setCredit] = useState<number | null>(null);
   const [ownedProductIds, setOwnedProductIds] = useState<number[]>([]);
 
-  const refreshAccountState = useCallback(async () => {
+  const refreshAccountState = useCallback(async function () {
     const token = localStorage.getItem("token");
     if (!token) {
       setCredit(null);
@@ -61,40 +61,50 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         axios.get<PurchasedItem[]>("/orders/library"),
       ]);
       setCredit(Number(meRes.data.credit));
-      const ids = (libraryRes.data || []).map((item) => item.productId);
+      const ids = (libraryRes.data || []).map(function (item) {
+        return item.productId;
+      });
       setOwnedProductIds(ids);
-      setCart((prev) => prev.filter((item) => !ids.includes(item.id)));
+      setCart(function (prev) {
+        return prev.filter(function (item) {
+          return !ids.includes(item.id);
+        });
+      });
     } catch {
       setCredit(null);
       setOwnedProductIds([]);
     }
   }, []);
 
-  const addToCart = (product: ProductItem) => {
+  function addToCart(product: ProductItem) {
     if (ownedProductIds.includes(product.id)) {
       return;
     }
-    const exists = cart.some((item) => item.id === product.id);
+    const exists = cart.some(function (item) {
+      return item.id === product.id;
+    });
     if (exists) {
       return;
     }
     const updatedCart = [...cart, { ...product, quantity: 1 }];
     setCart(updatedCart);
     localStorage.setItem("cart", JSON.stringify(updatedCart));
-  };
+  }
 
-  const removeFromCart = (productId: number) => {
-    const updatedCart = cart.filter((item) => item.id !== productId);
+  function removeFromCart(productId: number) {
+    const updatedCart = cart.filter(function (item) {
+      return item.id !== productId;
+    });
     setCart(updatedCart);
     localStorage.setItem("cart", JSON.stringify(updatedCart));
-  };
+  }
 
-  const clearCart = () => {
+  function clearCart() {
     setCart([]);
     localStorage.removeItem("cart");
-  };
+  }
 
-  const refreshData = useCallback(async (category?: string) => {
+  const refreshData = useCallback(async function (category?: string) {
     try {
       let url = "/products";
       if (category) {
@@ -112,30 +122,36 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
-  useEffect(() => {
-    void refreshData();
-    void refreshAccountState();
-
-    const onAuthChanged = () => {
+  useEffect(
+    function () {
+      void refreshData();
       void refreshAccountState();
-    };
-    window.addEventListener("authChanged", onAuthChanged);
-    window.addEventListener("storage", onAuthChanged);
-    return () => {
-      window.removeEventListener("authChanged", onAuthChanged);
-      window.removeEventListener("storage", onAuthChanged);
-    };
-  }, [refreshData, refreshAccountState]);
 
-  useEffect(() => {
-    localStorage.setItem("cart", JSON.stringify(cart));
-  }, [cart]);
+      function onAuthChanged() {
+        void refreshAccountState();
+      }
+      window.addEventListener("authChanged", onAuthChanged);
+      window.addEventListener("storage", onAuthChanged);
+      return function () {
+        window.removeEventListener("authChanged", onAuthChanged);
+        window.removeEventListener("storage", onAuthChanged);
+      };
+    },
+    [refreshData, refreshAccountState]
+  );
+
+  useEffect(
+    function () {
+      localStorage.setItem("cart", JSON.stringify(cart));
+    },
+    [cart]
+  );
 
   return (
     <AppContext.Provider value={{ data, isError, cart, credit, ownedProductIds, addToCart, removeFromCart, refreshData, refreshAccountState, clearCart }}>
       {children}
     </AppContext.Provider>
   );
-};
+}
 
 export default AppContext;

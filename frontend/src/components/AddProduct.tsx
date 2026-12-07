@@ -13,7 +13,7 @@ interface AddProductForm {
   productAvailable: boolean;
 }
 
-const parseError = (data: unknown): string => {
+function parseError(data: unknown): string {
   if (!data) return "";
   if (typeof data === "string") {
     const line = data.split("\n")[0];
@@ -32,14 +32,16 @@ const parseError = (data: unknown): string => {
     if (Array.isArray(data) && typeof (data[0] as { message?: unknown })?.message === "string") {
       return String((data[0] as { message: string }).message);
     }
-    const firstStr = Object.values(record).find((v): v is string => typeof v === "string");
+    const firstStr = Object.values(record).find(function (v): v is string {
+      return typeof v === "string";
+    });
     if (firstStr) return firstStr;
     return "";
   }
   return String(data);
-};
+}
 
-const AddProduct = () => {
+function AddProduct() {
   const [product, setProduct] = useState<AddProductForm>({
     name: "",
     brand: "",
@@ -54,23 +56,32 @@ const AddProduct = () => {
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const role = localStorage.getItem("role");
-    if (role !== "ROLE_SELLER" && role !== "ROLE_ADMIN") navigate("/");
-  }, [navigate]);
+  useEffect(
+    function () {
+      const role = localStorage.getItem("role");
+      if (role !== "ROLE_SELLER" && role !== "ROLE_ADMIN") navigate("/");
+    },
+    [navigate]
+  );
 
-  const handleInputChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  function handleInputChange(e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
     const { name, value } = e.target;
-    setProduct((prev) => ({ ...prev, [name]: value }));
+    setProduct(function (prev) {
+      return { ...prev, [name]: value };
+    });
     setError("");
-  };
+  }
 
-  const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
+  function handleImageChange(e: ChangeEvent<HTMLInputElement>) {
     setImage(e.target.files?.[0] ?? null);
     setError("");
-  };
+  }
 
-  const submitHandler = async (e: FormEvent<HTMLFormElement>) => {
+  function handleAvailabilityChange(e: ChangeEvent<HTMLInputElement>) {
+    setProduct({ ...product, productAvailable: e.target.checked });
+  }
+
+  async function submitHandler(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     const formData = new FormData();
@@ -96,7 +107,7 @@ const AddProduct = () => {
         setError(axiosErr.message || "Error adding product");
       }
     }
-  };
+  }
 
   let errorAlert = null;
   if (error) {
@@ -110,7 +121,7 @@ const AddProduct = () => {
   return (
     <div className="container">
       <div className="center-container">
-        <form className="row g-3 pt-5" onSubmit={(e) => void submitHandler(e)}>
+        <form className="row g-3 pt-5" onSubmit={function (e) { void submitHandler(e); }}>
           {errorAlert}
           <div className="col-md-6">
             <label className="form-label"><h6>Name</h6></label>
@@ -154,7 +165,7 @@ const AddProduct = () => {
           </div>
           <div className="col-12">
             <div className="form-check">
-              <input className="form-check-input" type="checkbox" name="productAvailable" id="gridCheck" checked={product.productAvailable} onChange={(e) => setProduct({ ...product, productAvailable: e.target.checked })} />
+              <input className="form-check-input" type="checkbox" name="productAvailable" id="gridCheck" checked={product.productAvailable} onChange={handleAvailabilityChange} />
               <label className="form-check-label">Product Available</label>
             </div>
           </div>
@@ -165,6 +176,6 @@ const AddProduct = () => {
       </div>
     </div>
   );
-};
+}
 
 export default AddProduct;

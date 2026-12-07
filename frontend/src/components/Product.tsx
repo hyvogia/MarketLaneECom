@@ -6,7 +6,7 @@ import unplugged from "../assets/unplugged.png";
 import AddedToCartModal from "./AddedToCartModal";
 import type { ProductItem } from "../types/models";
 
-const Product = () => {
+function Product() {
   const { id } = useParams<{ id: string }>();
   const { cart, ownedProductIds, addToCart, removeFromCart, refreshData } = useContext(AppContext);
   const navigate = useNavigate();
@@ -20,41 +20,44 @@ const Product = () => {
   const role = localStorage.getItem("role") || "";
   const username = localStorage.getItem("username") || "";
 
-  useEffect(() => {
-    if (!id) return;
+  useEffect(
+    function () {
+      if (!id) return;
 
-    const fetchImage = async () => {
-      try {
-        const resp = await API.get<Blob>(`/product/${id}/image`, { responseType: "blob" });
-        setImageUrl(URL.createObjectURL(resp.data));
-      } catch {
-        setImageUrl(unplugged);
+      async function fetchImage() {
+        try {
+          const resp = await API.get<Blob>(`/product/${id}/image`, { responseType: "blob" });
+          setImageUrl(URL.createObjectURL(resp.data));
+        } catch {
+          setImageUrl(unplugged);
+        }
       }
-    };
 
-    const fetchProduct = async () => {
-      try {
-        const response = await API.get<ProductItem>(`/product/${id}`);
-        if (response.data) {
-          setProduct(response.data);
-          setNotFound(false);
-          if (response.data.imageName) await fetchImage();
-        } else {
+      async function fetchProduct() {
+        try {
+          const response = await API.get<ProductItem>(`/product/${id}`);
+          if (response.data) {
+            setProduct(response.data);
+            setNotFound(false);
+            if (response.data.imageName) await fetchImage();
+          } else {
+            setProduct(null);
+            setNotFound(true);
+          }
+        } catch {
           setProduct(null);
           setNotFound(true);
+        } finally {
+          setLoading(false);
         }
-      } catch {
-        setProduct(null);
-        setNotFound(true);
-      } finally {
-        setLoading(false);
       }
-    };
 
-    void fetchProduct();
-  }, [id]);
+      void fetchProduct();
+    },
+    [id]
+  );
 
-  const deleteProduct = async () => {
+  async function deleteProduct() {
     if (!id) return;
     if (!window.confirm("Delete this product? This action cannot be undone.")) return;
 
@@ -66,18 +69,26 @@ const Product = () => {
     } catch {
       console.error("Error deleting product");
     }
-  };
+  }
 
-  const handleEditClick = () => {
+  function handleEditClick() {
     if (id) navigate(`/product/update/${id}`);
-  };
+  }
 
-  const handleAddToCart = () => {
+  function handleDeleteClick() {
+    void deleteProduct();
+  }
+
+  function handleAddToCart() {
     if (!product) return;
     addToCart(product);
     setAddedProduct({ ...product, imageUrl });
     setShowAddedModal(true);
-  };
+  }
+
+  function closeModal() {
+    setShowAddedModal(false);
+  }
 
   if (!id || notFound) {
     return (
@@ -94,7 +105,9 @@ const Product = () => {
   }
 
   const isOwned = ownedProductIds.includes(product.id);
-  const isInCart = cart.some((item) => item.id === product.id);
+  const isInCart = cart.some(function (item) {
+    return item.id === product.id;
+  });
 
   let actionLabel = "Add to cart";
   let actionDisabled = false;
@@ -117,7 +130,7 @@ const Product = () => {
     adminActions = (
       <>
         <button className="btn btn-outline-secondary" onClick={handleEditClick}>Edit</button>
-        <button className="btn btn-danger" onClick={() => void deleteProduct()}>Delete</button>
+        <button className="btn btn-danger" onClick={handleDeleteClick}>Delete</button>
       </>
     );
   }
@@ -173,9 +186,9 @@ const Product = () => {
           </div>
         </div>
       </div>
-      <AddedToCartModal show={showAddedModal} onClose={() => setShowAddedModal(false)} product={addedProduct} />
+      <AddedToCartModal show={showAddedModal} onClose={closeModal} product={addedProduct} />
     </div>
   );
-};
+}
 
 export default Product;

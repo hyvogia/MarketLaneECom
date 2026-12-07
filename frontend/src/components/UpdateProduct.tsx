@@ -18,7 +18,11 @@ interface UpdateProductForm {
   stockQuantity: string | number;
 }
 
-const UpdateProduct = () => {
+function blobToFile(blobData: Blob, fileName: string) {
+  return new File([blobData], fileName, { type: blobData.type || "image/jpeg" });
+}
+
+function UpdateProduct() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
@@ -29,10 +33,13 @@ const UpdateProduct = () => {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imageFallbackUrl, setImageFallbackUrl] = useState<string | null>(null);
 
-  useEffect(() => {
-    const role = localStorage.getItem("role");
-    if (role !== "ROLE_SELLER" && role !== "ROLE_ADMIN") navigate("/");
-  }, [navigate]);
+  useEffect(
+    function () {
+      const role = localStorage.getItem("role");
+      if (role !== "ROLE_SELLER" && role !== "ROLE_ADMIN") navigate("/");
+    },
+    [navigate]
+  );
 
   const [form, setForm] = useState<UpdateProductForm>({
     id: null,
@@ -46,88 +53,98 @@ const UpdateProduct = () => {
     stockQuantity: "",
   });
 
-  const previewUrl = useMemo(() => {
-    if (!imageFile) return null;
-    return URL.createObjectURL(imageFile);
-  }, [imageFile]);
+  const previewUrl = useMemo(
+    function () {
+      if (!imageFile) return null;
+      return URL.createObjectURL(imageFile);
+    },
+    [imageFile]
+  );
 
-  useEffect(() => {
-    return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-      if (imageFallbackUrl) URL.revokeObjectURL(imageFallbackUrl);
-    };
-  }, [previewUrl, imageFallbackUrl]);
+  useEffect(
+    function () {
+      return function () {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        if (imageFallbackUrl) URL.revokeObjectURL(imageFallbackUrl);
+      };
+    },
+    [previewUrl, imageFallbackUrl]
+  );
 
-  const blobToFile = (blobData: Blob, fileName: string) =>
-    new File([blobData], fileName, { type: blobData.type || "image/jpeg" });
+  useEffect(
+    function () {
+      if (!id) return;
 
-  useEffect(() => {
-    if (!id) return;
-
-    const load = async () => {
-      setLoading(true);
-      setError("");
-
-      try {
-        const res = await API.get<ProductItem>(`/product/${id}`);
-        const p = res.data || ({} as Partial<ProductItem>);
-
-        let formattedDate = "";
-        if (p.releaseDate) {
-          formattedDate = String(p.releaseDate).slice(0, 10);
-        }
-
-        setForm({
-          id: p.id ?? Number(id),
-          name: p.name ?? "",
-          description: p.description ?? "",
-          brand: p.brand ?? "",
-          price: p.price ?? "",
-          category: p.category ?? "",
-          releaseDate: formattedDate,
-          productAvailable: Boolean(p.productAvailable),
-          stockQuantity: p.stockQuantity ?? "",
-        });
+      async function load() {
+        setLoading(true);
+        setError("");
 
         try {
-          const imgRes = await API.get<Blob>(`/product/${id}/image`, { responseType: "blob" });
-          const fileName = p.imageName || `product-${id}.jpg`;
-          const file = blobToFile(imgRes.data, fileName);
-          setImageFile(file);
+          const res = await API.get<ProductItem>(`/product/${id}`);
+          const p = res.data || ({} as Partial<ProductItem>);
 
-          const url = URL.createObjectURL(imgRes.data);
-          setImageFallbackUrl(url);
-        } catch {
-          setImageFile(null);
-          setImageFallbackUrl(null);
+          let formattedDate = "";
+          if (p.releaseDate) {
+            formattedDate = String(p.releaseDate).slice(0, 10);
+          }
+
+          setForm({
+            id: p.id ?? Number(id),
+            name: p.name ?? "",
+            description: p.description ?? "",
+            brand: p.brand ?? "",
+            price: p.price ?? "",
+            category: p.category ?? "",
+            releaseDate: formattedDate,
+            productAvailable: Boolean(p.productAvailable),
+            stockQuantity: p.stockQuantity ?? "",
+          });
+
+          try {
+            const imgRes = await API.get<Blob>(`/product/${id}/image`, { responseType: "blob" });
+            const fileName = p.imageName || `product-${id}.jpg`;
+            const file = blobToFile(imgRes.data, fileName);
+            setImageFile(file);
+
+            const url = URL.createObjectURL(imgRes.data);
+            setImageFallbackUrl(url);
+          } catch {
+            setImageFile(null);
+            setImageFallbackUrl(null);
+          }
+        } catch (err) {
+          console.error(err);
+          setError("Failed to load product.");
+        } finally {
+          setLoading(false);
         }
-      } catch (err) {
-        console.error(err);
-        setError("Failed to load product.");
-      } finally {
-        setLoading(false);
       }
-    };
 
-    void load();
-  }, [id]);
+      void load();
+    },
+    [id]
+  );
 
-  const onChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  function onChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
     const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  };
+    setForm(function (prev) {
+      return { ...prev, [name]: value };
+    });
+  }
 
-  const onToggle = (e: ChangeEvent<HTMLInputElement>) => {
+  function onToggle(e: ChangeEvent<HTMLInputElement>) {
     const { checked } = e.target;
-    setForm((prev) => ({ ...prev, productAvailable: checked }));
-  };
+    setForm(function (prev) {
+      return { ...prev, productAvailable: checked };
+    });
+  }
 
-  const onImage = (e: ChangeEvent<HTMLInputElement>) => {
+  function onImage(e: ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
     if (f) setImageFile(f);
-  };
+  }
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!id) return;
     setSaving(true);
@@ -151,7 +168,7 @@ const UpdateProduct = () => {
     } finally {
       setSaving(false);
     }
-  };
+  }
 
   const heroImg = previewUrl || imageFallbackUrl || unplugged;
 
@@ -176,7 +193,7 @@ const UpdateProduct = () => {
     bodyContent = (
       <div className="row g-4">
         <div className="col-lg-7">
-          <form id="update-form" onSubmit={(e) => void handleSubmit(e)} className="up-card p-3 p-md-4">
+          <form id="update-form" onSubmit={function (e) { void handleSubmit(e); }} className="up-card p-3 p-md-4">
             <div className="up-section-title">Details</div>
             <div className="row g-3">
               <div className="col-md-6">
@@ -202,9 +219,9 @@ const UpdateProduct = () => {
                 <label className="form-label up-label">Category</label>
                 <select className="form-select up-input" name="category" value={form.category} onChange={onChange} required>
                   <option value="">Select category</option>
-                  {CATEGORIES.map((c) => (
-                    <option key={c} value={c}>{c}</option>
-                  ))}
+                  {CATEGORIES.map(function (c) {
+                    return <option key={c} value={c}>{c}</option>;
+                  })}
                 </select>
               </div>
               <div className="col-md-6">
@@ -326,6 +343,6 @@ const UpdateProduct = () => {
       `}</style>
     </div>
   );
-};
+}
 
 export default UpdateProduct;

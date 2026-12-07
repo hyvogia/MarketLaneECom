@@ -13,7 +13,7 @@ interface CheckoutPopupProps {
   handleCheckout: () => Promise<void> | void;
 }
 
-const CheckoutPopup = ({ show, handleClose, cartItems, totalPrice, credit, checkoutError, submitting, handleCheckout }: CheckoutPopupProps) => {
+function CheckoutPopup({ show, handleClose, cartItems, totalPrice, credit, checkoutError, submitting, handleCheckout }: CheckoutPopupProps) {
   let currentCreditText = "$0.00";
   let remainingCreditText = "N/A";
   let insufficientCredit = false;
@@ -45,16 +45,18 @@ const CheckoutPopup = ({ show, handleClose, cartItems, totalPrice, credit, check
 
         <Modal.Body>
           <div className="checkout-items">
-            {cartItems.map((item) => (
-              <div key={item.id} className="checkout-item" style={{ display: "flex", marginBottom: "10px" }}>
-                <img src={item.imageUrl || unplugged} alt={item.name} className="cart-item-image" style={{ width: "120px", marginRight: "12px", borderRadius: "6px", objectFit: "cover" }} />
-                <div>
-                  <b><p className="mb-1">{item.name}</p></b>
-                  <p className="mb-1 text-muted">Digital Game Copy (1 License)</p>
-                  <p className="mb-0">Price: ${Number(item.price).toFixed(2)}</p>
+            {cartItems.map(function (item) {
+              return (
+                <div key={item.id} className="checkout-item" style={{ display: "flex", marginBottom: "10px" }}>
+                  <img src={item.imageUrl || unplugged} alt={item.name} className="cart-item-image" style={{ width: "120px", marginRight: "12px", borderRadius: "6px", objectFit: "cover" }} />
+                  <div>
+                    <b><p className="mb-1">{item.name}</p></b>
+                    <p className="mb-1 text-muted">Digital Game Copy (1 License)</p>
+                    <p className="mb-0">Price: ${Number(item.price).toFixed(2)}</p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
             <hr />
             <div className="d-flex justify-content-between">
               <span>Current Credit:</span>
@@ -79,6 +81,6 @@ const CheckoutPopup = ({ show, handleClose, cartItems, totalPrice, credit, check
       </Modal>
     </div>
   );
-};
+}
 
 export default CheckoutPopup;

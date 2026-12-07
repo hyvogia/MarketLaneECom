@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import API from "../axios";
 import AppContext from "../Context/Context";
 import unplugged from "../assets/unplugged.png";
@@ -13,6 +13,8 @@ const Product = () => {
 
   const [product, setProduct] = useState<ProductItem | null>(null);
   const [imageUrl, setImageUrl] = useState("");
+  const [loading, setLoading] = useState(Boolean(id));
+  const [notFound, setNotFound] = useState(false);
   const [showAddedModal, setShowAddedModal] = useState(false);
   const [addedProduct, setAddedProduct] = useState<ProductItem | null>(null);
   const role = localStorage.getItem("role") || "";
@@ -32,10 +34,19 @@ const Product = () => {
     const fetchProduct = async () => {
       try {
         const response = await API.get<ProductItem>(`/product/${id}`);
-        setProduct(response.data || null);
-        if (response.data?.imageName) await fetchImage();
+        if (response.data) {
+          setProduct(response.data);
+          setNotFound(false);
+          if (response.data.imageName) await fetchImage();
+        } else {
+          setProduct(null);
+          setNotFound(true);
+        }
       } catch {
-        console.error("Error fetching product");
+        setProduct(null);
+        setNotFound(true);
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -67,7 +78,17 @@ const Product = () => {
     setShowAddedModal(true);
   };
 
-  if (!product) {
+  if (!id || notFound) {
+    return (
+      <div className="container text-center" style={{ padding: "6rem" }}>
+        <h3 className="mb-2">Product not found</h3>
+        <p className="text-muted mb-3">The requested product does not exist or was removed.</p>
+        <Link to="/" className="btn btn-primary btn-sm">Back to Store</Link>
+      </div>
+    );
+  }
+
+  if (loading || !product) {
     return <h2 className="text-center" style={{ padding: "6rem" }}>Loading...</h2>;
   }
 

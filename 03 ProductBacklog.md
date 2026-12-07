@@ -8,8 +8,8 @@
 
 ## Buyer Stories
 
-- [ ] As a Buyer, I want to register a new account so that I can sign in, check out, and track my digital purchases.
-- [ ] As a Buyer, I want to log in and log out securely so that my account and purchases stay protected.
+- [x] As a Buyer, I want to register a new account so that I can sign in, check out, and track my digital purchases.
+- [x] As a Buyer, I want to log in and log out securely so that my account and purchases stay protected.
 - [ ] As a Buyer, I want to browse available digital software products so that I can discover items to purchase.
 - [ ] As a Buyer, I want to search for products by keyword or category so that I can quickly find what I need.
 - [ ] As a Buyer, I want to see detailed product information so that I can make an informed decision.

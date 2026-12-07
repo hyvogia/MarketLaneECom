@@ -38,6 +38,9 @@ public class User {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal credit = DEFAULT_CREDIT;
 
+    @Column(name = "active", nullable = false, columnDefinition = "BOOLEAN NOT NULL DEFAULT TRUE")
+    private boolean active = true;
+
     public User(String username, String password) {
         this.username = username;
         this.password = password;

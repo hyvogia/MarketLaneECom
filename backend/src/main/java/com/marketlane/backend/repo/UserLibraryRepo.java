@@ -11,4 +11,5 @@ import com.marketlane.backend.model.UserLibrary;
 public interface UserLibraryRepo extends JpaRepository<UserLibrary, Long> {
     List<UserLibrary> findByUserIdOrderByPurchasedAtDesc(Integer userId);
     boolean existsByUserIdAndProductId(Integer userId, int productId);
+    boolean existsByUserId(Integer userId);
 }

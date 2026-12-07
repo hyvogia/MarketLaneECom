@@ -23,6 +23,7 @@ export interface UserSummary {
   id: number;
   username: string;
   role: string;
+  active: boolean;
 }
 
 export interface AnalyticsSummary {

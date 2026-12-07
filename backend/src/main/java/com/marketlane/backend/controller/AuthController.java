@@ -66,6 +66,8 @@ public class AuthController {
                 }
             }
             return ResponseEntity.ok(Map.of("token", token, "username", username, "role", role, "credit", credit));
+        } catch (org.springframework.security.authentication.DisabledException e) {
+            return new ResponseEntity<>("Account is deactivated", HttpStatus.UNAUTHORIZED);
         } catch (Exception e) {
             return new ResponseEntity<>("Invalid credentials", HttpStatus.UNAUTHORIZED);
         }

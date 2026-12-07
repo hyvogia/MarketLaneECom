@@ -46,13 +46,17 @@ const Admin = () => {
 
       setProducts(productsWithImages);
       setAnalytics(analyticsRes.data || null);
+      setError("");
     } catch (err: unknown) {
       setError(extractErrorMessage(err, "Failed to load admin data"));
     }
   };
 
   useEffect(() => {
-    if (localStorage.getItem("role") !== "ROLE_ADMIN") navigate("/");
+    if (localStorage.getItem("role") !== "ROLE_ADMIN") {
+      navigate("/");
+      return;
+    }
     void fetchData();
   }, [navigate]);
 
@@ -72,6 +76,15 @@ const Admin = () => {
       await fetchData();
     } catch (err: unknown) {
       setError(extractErrorMessage(err, "Failed to create user"));
+    }
+  };
+
+  const toggleUserStatus = async (user: UserSummary) => {
+    try {
+      await API.patch(`/admin/users/${user.id}/status`, { active: !user.active });
+      await fetchData();
+    } catch (err: unknown) {
+      setError(extractErrorMessage(err, "Failed to update user status"));
     }
   };
 
@@ -130,18 +143,37 @@ const Admin = () => {
     usersContent = <div className="text-muted">No users</div>;
   } else {
     usersContent = (
-      <ul className="list-group list-group-flush">
-        {users.map((u) => (
-          <li key={u.id} className="list-group-item d-flex align-items-center">
-            <div style={{ width: 42, height: 42, borderRadius: 8, background: "#f1f3f5", display: "flex", alignItems: "center", justifyContent: "center", marginRight: 12, fontWeight: 700 }}>{u.username?.charAt(0).toUpperCase()}</div>
-            <div className="flex-grow-1">
-              <div style={{ fontWeight: 700 }}>{u.username}</div>
-              <div className="text-muted" style={{ fontSize: ".85rem" }}>{u.role}</div>
+      <div className="d-flex flex-column gap-2">
+        {users.map((u) => {
+          let statusBadgeClass = "badge bg-success-subtle text-success border border-success-subtle";
+          let statusLabel = "Active";
+          let toggleBtnClass = "btn btn-sm btn-outline-warning";
+          let toggleLabel = "Deactivate";
+          if (!u.active) {
+            statusBadgeClass = "badge bg-secondary-subtle text-secondary border border-secondary-subtle";
+            statusLabel = "Inactive";
+            toggleBtnClass = "btn btn-sm btn-outline-success";
+            toggleLabel = "Activate";
+          }
+
+          return (
+            <div key={u.id} className="border rounded p-2 d-flex align-items-center gap-2">
+              <div style={{ width: 38, height: 38, borderRadius: 8, background: "#f1f3f5", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>{u.username?.charAt(0).toUpperCase()}</div>
+              <div className="flex-grow-1">
+                <div className="d-flex align-items-center gap-2">
+                  <span style={{ fontWeight: 700 }}>{u.username}</span>
+                  <span className={statusBadgeClass}>{statusLabel}</span>
+                </div>
+                <div className="text-muted" style={{ fontSize: ".85rem" }}>{u.role}</div>
+              </div>
+              <div className="d-flex gap-2">
+                <button className={toggleBtnClass} onClick={() => void toggleUserStatus(u)}>{toggleLabel}</button>
+                <button className="btn btn-sm btn-danger" onClick={() => void deleteUser(u.id)}>Delete</button>
+              </div>
             </div>
-            <div><button className="btn btn-sm btn-danger" onClick={() => void deleteUser(u.id)}>Delete</button></div>
-          </li>
-        ))}
-      </ul>
+          );
+        })}
+      </div>
     );
   }
 
@@ -150,19 +182,26 @@ const Admin = () => {
     productsContent = <div className="text-muted">No products</div>;
   } else {
     productsContent = (
-      <ul className="list-group list-group-flush">
-        {products.map((p) => (
-          <li key={p.id} className="list-group-item d-flex align-items-center">
-            <img src={p.imageUrl || unplugged} alt={p.name} style={{ width: 52, height: 52, objectFit: "cover", borderRadius: 6, marginRight: 12 }} />
-            <div className="flex-grow-1">
-              <div style={{ fontWeight: 700 }}>{p.name}</div>
-              <div className="text-muted" style={{ fontSize: ".85rem" }}>{p.category || "General"}</div>
+      <div className="d-flex flex-column gap-2">
+        {products.map((p) => {
+          let categoryLabel = "General";
+          if (p.category) {
+            categoryLabel = p.category;
+          }
+
+          return (
+            <div key={p.id} className="border rounded p-2 d-flex align-items-center gap-2">
+              <img src={p.imageUrl || unplugged} alt={p.name} style={{ width: 48, height: 48, objectFit: "cover", borderRadius: 6 }} />
+              <div className="flex-grow-1">
+                <div style={{ fontWeight: 700 }}>{p.name}</div>
+                <div className="text-muted" style={{ fontSize: ".85rem" }}>{categoryLabel}</div>
+              </div>
+              <div style={{ textAlign: "right", marginRight: 8 }}>${Number(p.price).toFixed(2)}</div>
+              <div><button className="btn btn-sm btn-danger" onClick={() => void deleteProduct(p.id)}>Delete</button></div>
             </div>
-            <div style={{ textAlign: "right", marginRight: 12 }}>${Number(p.price).toFixed(2)}</div>
-            <div><button className="btn btn-sm btn-danger" onClick={() => void deleteProduct(p.id)}>Delete</button></div>
-          </li>
-        ))}
-      </ul>
+          );
+        })}
+      </div>
     );
   }
 

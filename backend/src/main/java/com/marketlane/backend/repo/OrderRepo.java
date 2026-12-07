@@ -10,4 +10,5 @@ import com.marketlane.backend.model.Order;
 @Repository
 public interface OrderRepo extends JpaRepository<Order, Long> {
     List<Order> findByUserIdOrderByCreatedAtDesc(Integer userId);
+    boolean existsByUserId(Integer userId);
 }

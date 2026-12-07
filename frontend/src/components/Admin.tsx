@@ -88,6 +88,15 @@ const Admin = () => {
     }
   };
 
+  const updateUserRole = async (user: UserSummary, role: string) => {
+    try {
+      await API.patch(`/admin/users/${user.id}/role`, { role });
+      await fetchData();
+    } catch (err: unknown) {
+      setError(extractErrorMessage(err, "Failed to update user role"));
+    }
+  };
+
   const deleteUser = async (id: number) => {
     const user = users.find((u) => u.id === id);
     const username = user?.username;
@@ -164,7 +173,11 @@ const Admin = () => {
                   <span style={{ fontWeight: 700 }}>{u.username}</span>
                   <span className={statusBadgeClass}>{statusLabel}</span>
                 </div>
-                <div className="text-muted" style={{ fontSize: ".85rem" }}>{u.role}</div>
+                <select className="form-select form-select-sm mt-1" style={{ width: 130 }} value={u.role} onChange={(e) => void updateUserRole(u, e.target.value)}>
+                  <option value="ROLE_USER">User</option>
+                  <option value="ROLE_SELLER">Seller</option>
+                  <option value="ROLE_ADMIN">Admin</option>
+                </select>
               </div>
               <div className="d-flex gap-2">
                 <button className={toggleBtnClass} onClick={() => void toggleUserStatus(u)}>{toggleLabel}</button>

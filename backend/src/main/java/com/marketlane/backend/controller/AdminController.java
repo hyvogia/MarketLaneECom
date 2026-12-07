@@ -5,6 +5,7 @@ import java.math.RoundingMode;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -35,6 +36,8 @@ import com.marketlane.backend.service.ProductService;
 @RequestMapping("/api/admin")
 @CrossOrigin(origins = "http://localhost:5173")
 public class AdminController {
+
+    private static final Set<String> VALID_ROLES = Set.of("ROLE_USER", "ROLE_SELLER", "ROLE_ADMIN");
 
     @Autowired
     private UserRepo userRepo;
@@ -76,6 +79,9 @@ public class AdminController {
         if (username == null || password == null) {
             return new ResponseEntity<>("Missing fields", HttpStatus.BAD_REQUEST);
         }
+        if (!VALID_ROLES.contains(role)) {
+            return new ResponseEntity<>("Invalid role", HttpStatus.BAD_REQUEST);
+        }
         if (userRepo.findByUsername(username).isPresent()) {
             return new ResponseEntity<>("User exists", HttpStatus.CONFLICT);
         }
@@ -101,6 +107,30 @@ public class AdminController {
         }
 
         user.setActive(nextActive);
+        userRepo.save(user);
+        return ResponseEntity.ok(Map.of("id", user.getId(), "username", user.getUsername(), "role", user.getRole(), "active", user.isActive()));
+    }
+
+    @PatchMapping("/users/{id}/role")
+    public ResponseEntity<?> updateUserRole(@PathVariable Integer id, @RequestBody Map<String, String> body, Authentication authentication) {
+        User user = userRepo.findById(id).orElse(null);
+        if (user == null) {
+            return new ResponseEntity<>("User not found", HttpStatus.NOT_FOUND);
+        }
+
+        String role = null;
+        if (body != null) {
+            role = body.get("role");
+        }
+        if (role == null || !VALID_ROLES.contains(role)) {
+            return new ResponseEntity<>("Invalid role", HttpStatus.BAD_REQUEST);
+        }
+
+        if (authentication != null && user.getUsername().equals(authentication.getName()) && !"ROLE_ADMIN".equals(role)) {
+            return new ResponseEntity<>("Cannot change your own admin role", HttpStatus.BAD_REQUEST);
+        }
+
+        user.setRole(role);
         userRepo.save(user);
         return ResponseEntity.ok(Map.of("id", user.getId(), "username", user.getUsername(), "role", user.getRole(), "active", user.isActive()));
     }

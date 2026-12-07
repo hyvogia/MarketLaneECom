@@ -32,7 +32,7 @@
 
 ## Admin Stories
 
-- [ ] As an Admin, I want to log in and log out securely so that I can administer the platform.
-- [ ] As an Admin, I want to manage user accounts (create, activate/deactivate, or remove) so that the system remains secure and orderly.
+- [x] As an Admin, I want to log in and log out securely so that I can administer the platform.
+- [x] As an Admin, I want to manage user accounts (create, activate/deactivate, or remove) so that the system remains secure and orderly.
 - [ ] As an Admin, I want to assign roles (buyer, seller, admin) so that each user has the correct access.
 - [ ] As an Admin, I want to view logs and system activity so that I can ensure stability and detect issues.

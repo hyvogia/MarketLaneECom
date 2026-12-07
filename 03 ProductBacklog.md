@@ -23,10 +23,10 @@
 
 - [x] As a Seller, I want to log in and log out securely so that I can manage my store and orders.
 - [x] As a Seller, I want to add new digital software products to the store so that buyers can purchase them.
-- [ ] As a Seller, I want to update product information so that listings stay accurate.
-- [ ] As a Seller, I want to remove products so that unavailable or outdated items are not shown to buyers.
-- [ ] As a Seller, I want to adjust product stock or license availability so that buyers see accurate availability.
-- [ ] As a Seller, I want to view all incoming orders for my products so that I can fulfill them.
+- [x] As a Seller, I want to update product information so that listings stay accurate.
+- [ ] ~~As a Seller, I want to remove products so that unavailable or outdated items are not shown to buyers.~~
+- [x] As a Seller, I want to adjust product stock or license availability so that buyers see accurate availability.
+- [x] As a Seller, I want to view all incoming orders for my products so that I can fulfill them.
 - [ ] As a Seller, I want to update the order status (e.g., pending, processing, fulfilled) so that buyers can track their purchase.
 - [ ] ~~As a Seller, I want to see sales summaries so that I can understand business performance.~~ *(Deferred)*
 

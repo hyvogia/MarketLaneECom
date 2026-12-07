@@ -16,7 +16,7 @@ const Navbar = ({ onSelectCategory }: NavbarProps) => {
   const [searchResults, setSearchResults] = useState<ProductItem[]>([]);
   const [noResults, setNoResults] = useState(false);
   const [showSearchResults, setShowSearchResults] = useState(false);
-  const { credit, refreshData } = useContext(AppContext);
+  const { credit, refreshData, clearCart } = useContext(AppContext);
   const navigate = useNavigate();
 
   const [username, setUsername] = useState(localStorage.getItem("username") || "");
@@ -86,6 +86,7 @@ const Navbar = ({ onSelectCategory }: NavbarProps) => {
     setIsAuthenticated(false);
     setUsername("");
     setRole("");
+    clearCart();
 
     window.dispatchEvent(new Event("authChanged"));
     void refreshData();

@@ -32,20 +32,30 @@ public class DataInitializer implements CommandLineRunner {
         this.passwordEncoder = passwordEncoder;
     }
 
+    private record UserSeed(String username, String password, String role) {}
+
     private record GameSeed(String name, String brand, String description, String category, BigDecimal price, int stockQuantity, LocalDate releaseDate, String accentColor) {}
 
     @Override
     public void run(String... args) throws Exception {
-        seedDefaultAdminIfMissing();
+        seedUsersIfMissing();
         seedGamesIfEmpty();
     }
 
-    private void seedDefaultAdminIfMissing() {
-        String adminUsername = "admin";
-        if (userRepo.findByUsername(adminUsername).isEmpty()) {
-            User admin = new User(adminUsername, passwordEncoder.encode("admin"), "ROLE_ADMIN");
-            userRepo.save(admin);
-            System.out.println("Default admin created: admin / admin");
+    private void seedUsersIfMissing() {
+        List<UserSeed> seeds = List.of(
+                new UserSeed("admin", "admin", "ROLE_ADMIN"),
+                new UserSeed("andrew4821@gmail.com", "andrew123", "ROLE_USER"),
+                new UserSeed("bill7394@gmail.com", "bill123", "ROLE_USER"),
+                new UserSeed("carol5162@gmail.com", "carol123", "ROLE_USER")
+        );
+
+        for (UserSeed seed : seeds) {
+            if (userRepo.findByUsername(seed.username()).isEmpty()) {
+                User user = new User(seed.username(), passwordEncoder.encode(seed.password()), seed.role());
+                userRepo.save(user);
+                System.out.println("Seeded user: " + seed.username() + " (" + seed.role() + ")");
+            }
         }
     }
 

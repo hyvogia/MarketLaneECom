@@ -181,7 +181,7 @@ const UpdateProduct = () => {
             <div className="row g-3">
               <div className="col-md-6">
                 <label className="form-label up-label">Name</label>
-                <input className="form-control up-input" name="name" value={form.name} onChange={onChange} placeholder="Product name" />
+                <input className="form-control up-input" name="name" value={form.name} onChange={onChange} placeholder="Product name" required />
               </div>
               <div className="col-md-6">
                 <label className="form-label up-label">Brand</label>
@@ -195,12 +195,12 @@ const UpdateProduct = () => {
                 <label className="form-label up-label">Price</label>
                 <div className="input-group">
                   <span className="input-group-text">$</span>
-                  <input type="number" className="form-control up-input" name="price" value={form.price} onChange={onChange} min="0" step="0.01" placeholder="0.00" />
+                  <input type="number" className="form-control up-input" name="price" value={form.price} onChange={onChange} min="0" step="0.01" placeholder="0.00" required />
                 </div>
               </div>
               <div className="col-md-8">
                 <label className="form-label up-label">Category</label>
-                <select className="form-select up-input" name="category" value={form.category} onChange={onChange}>
+                <select className="form-select up-input" name="category" value={form.category} onChange={onChange} required>
                   <option value="">Select category</option>
                   {CATEGORIES.map((c) => (
                     <option key={c} value={c}>{c}</option>
@@ -213,7 +213,7 @@ const UpdateProduct = () => {
               </div>
               <div className="col-md-6">
                 <label className="form-label up-label">Stock</label>
-                <input type="number" className="form-control up-input" name="stockQuantity" value={form.stockQuantity} onChange={onChange} min="0" placeholder="0" />
+                <input type="number" className="form-control up-input" name="stockQuantity" value={form.stockQuantity} onChange={onChange} min="0" placeholder="0" required />
               </div>
               <div className="col-md-6 d-flex align-items-end justify-content-between">
                 <div className="form-check form-switch">

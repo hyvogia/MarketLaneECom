@@ -43,7 +43,7 @@ public class Product {
     @Column(name = "price", nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
-    @Column(name = "category", length = 100)
+    @Column(name = "category", nullable = false, length = 100)
     private String category;
 
     @Column(name = "release_date")

@@ -114,7 +114,7 @@ const AddProduct = () => {
           {errorAlert}
           <div className="col-md-6">
             <label className="form-label"><h6>Name</h6></label>
-            <input type="text" className="form-control" placeholder="Product Name" onChange={handleInputChange} value={product.name} name="name" />
+            <input type="text" className="form-control" placeholder="Product Name" onChange={handleInputChange} value={product.name} name="name" required />
           </div>
           <div className="col-md-6">
             <label className="form-label"><h6>Brand</h6></label>
@@ -130,7 +130,7 @@ const AddProduct = () => {
           </div>
           <div className="col-md-6">
             <label className="form-label"><h6>Category</h6></label>
-            <select className="form-select" value={product.category} onChange={handleInputChange} name="category" id="category">
+            <select className="form-select" value={product.category} onChange={handleInputChange} name="category" id="category" required>
               <option value="">Select category</option>
               <option value="RPG">RPG</option>
               <option value="Action">Action</option>
@@ -142,7 +142,7 @@ const AddProduct = () => {
           </div>
           <div className="col-md-4">
             <label className="form-label"><h6>Stock Quantity</h6></label>
-            <input type="number" className="form-control" placeholder="Stock Remaining" onChange={handleInputChange} value={product.stockQuantity} name="stockQuantity" id="stockQuantity" />
+            <input type="number" className="form-control" placeholder="Stock Remaining" min="0" onChange={handleInputChange} value={product.stockQuantity} name="stockQuantity" id="stockQuantity" required />
           </div>
           <div className="col-md-4">
             <label className="form-label"><h6>Release Date</h6></label>

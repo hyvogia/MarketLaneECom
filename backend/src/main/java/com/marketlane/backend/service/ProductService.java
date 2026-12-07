@@ -57,6 +57,7 @@ public class ProductService {
     }
 
     public Product addProductForUser(Product product, MultipartFile imageFile, String username) throws IOException {
+        validateProduct(product);
         if (username != null) {
             User seller = getRequiredUser(username);
             product.setSeller(seller);
@@ -76,6 +77,7 @@ public class ProductService {
     }
 
     public Product updateProductForUser(int id, Product incoming, MultipartFile imageFile, String username) throws IOException {
+        validateProduct(incoming);
         Product existing = repo.findById(id).orElse(null);
         if (existing == null) return null;
 
@@ -142,5 +144,20 @@ public class ProductService {
             return;
         }
         throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only manage your own products");
+    }
+
+    private void validateProduct(Product product) {
+        if (product.getName() == null || product.getName().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Product name is required");
+        }
+        if (product.getPrice() == null || product.getPrice().signum() < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Product price is required and must be 0 or greater");
+        }
+        if (product.getCategory() == null || product.getCategory().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Product category is required");
+        }
+        if (product.getStockQuantity() < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Stock quantity must be 0 or greater");
+        }
     }
 }

@@ -61,7 +61,7 @@ public class Product {
     @Column(name = "image_type", length = 100)
     private String imageType;
 
-    @Column(name = "image_data", columnDefinition = "LONGBLOB")
+    @Column(name = "image_data", columnDefinition = "BYTEA")
     private byte[] imageData;
 
     @ManyToOne(fetch = FetchType.LAZY)

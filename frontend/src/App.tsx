@@ -7,6 +7,7 @@ import { AppProvider } from "./Context/Context";
 import AddProduct from "./components/AddProduct";
 import Admin from "./components/Admin";
 import Cart from "./components/Cart";
+import Footer from "./components/Footer";
 import Home from "./components/Home";
 import Login from "./components/Login";
 import Navbar from "./components/Navbar";
@@ -26,20 +27,25 @@ function App() {
   return (
     <AppProvider>
       <BrowserRouter basename={import.meta.env.BASE_URL}>
-        <Navbar onSelectCategory={handleCategorySelect} />
-        <Routes>
-          <Route path="/" element={<Home selectedCategory={selectedCategory} />} />
-          <Route path="/add_product" element={<AddProduct />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/product" element={<Product />} />
-          <Route path="/product/:id" element={<Product />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/orders" element={<Orders />} />
-          <Route path="/seller" element={<Seller />} />
-          <Route path="/product/update/:id" element={<UpdateProduct />} />
-          <Route path="/admin" element={<Admin />} />
-        </Routes>
+        <div className="app-shell">
+          <Navbar onSelectCategory={handleCategorySelect} />
+          <main className="app-main">
+            <Routes>
+              <Route path="/" element={<Home selectedCategory={selectedCategory} />} />
+              <Route path="/add_product" element={<AddProduct />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/signup" element={<Signup />} />
+              <Route path="/product" element={<Product />} />
+              <Route path="/product/:id" element={<Product />} />
+              <Route path="/cart" element={<Cart />} />
+              <Route path="/orders" element={<Orders />} />
+              <Route path="/seller" element={<Seller />} />
+              <Route path="/product/update/:id" element={<UpdateProduct />} />
+              <Route path="/admin" element={<Admin />} />
+            </Routes>
+          </main>
+          <Footer />
+        </div>
       </BrowserRouter>
     </AppProvider>
   );

@@ -4,28 +4,28 @@
 
 ### Buyer Features
 - [x] The system shall allow the buyer to browse all available products.
-- [ ] The system shall allow the buyer to search products by name, category, or keyword.
-- [ ] The system shall display product details including price, stock, description, and seller info.
+- [x] The system shall allow the buyer to search products by name, category, or keyword.
+- [x] The system shall display product details including price, stock, description, and seller info.
 - [x] The system shall allow the buyer to add products to the shopping cart.
 - [x] The system shall allow the buyer to edit or remove items from the cart.
-- [ ] The system shall allow the buyer to perform checkout and complete payment.
-- [ ] The system shall generate an order after successful payment.
+- [x] The system shall allow the buyer to perform checkout and complete payment.
+- [x] The system shall generate an order after successful payment.
 - [ ] The system shall allow the buyer to view order history and status.
 - [ ] The system shall allow the buyer to submit ratings and reviews for purchased products.
 
 ### Seller Features
-- [ ] The system shall allow the seller to create new product listings.
-- [ ] The system shall allow the seller to edit product details.
-- [ ] The system shall allow the seller to delete product listings.
-- [ ] The system shall allow the seller to manage product inventory.
-- [ ] The system shall allow the seller to view orders placed for their products.
-- [ ] The system shall allow the seller to update order status (e.g., processing, shipped).
+- [x] The system shall allow the seller to create new product listings.
+- [x] The system shall allow the seller to edit product details.
+- [x] The system shall allow the seller to delete product listings.
+- [x] The system shall allow the seller to manage product inventory.
+- [x] The system shall allow the seller to view orders placed for their products.
+- [x] The system shall allow the seller to update order status (e.g., processing, shipped).
 - [ ] The system shall provide sellers with access to basic sales analytics or reports.
 
 ### System-Level Functionalities
-- [ ] The system shall authenticate buyers and sellers using secure login.
-- [ ] The system shall manage roles with different permissions for buyers and sellers.
-- [ ] The system shall store all product and order data in a persistent database.
+- [x] The system shall authenticate buyers and sellers using secure login.
+- [x] The system shall manage roles with different permissions for buyers and sellers.
+- [x] The system shall store all product and order data in a persistent database.
 
 ## Non-Functional Requirements
 

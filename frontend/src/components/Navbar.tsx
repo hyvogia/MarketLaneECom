@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState, type ChangeEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import API from "../axios";
 import AppContext from "../Context/Context";
 import type { ProductItem } from "../types/models";
@@ -112,8 +112,8 @@ function Navbar({ onSelectCategory }: NavbarProps) {
   if (role === "ROLE_SELLER" || role === "ROLE_ADMIN") {
     sellerNavItems = (
       <>
-        <li className="nav-item"><a className="nav-link" href="/add_product">Add Product</a></li>
-        <li className="nav-item"><a className="nav-link" href="/seller">Seller</a></li>
+        <li className="nav-item"><Link className="nav-link" to="/add_product">Add Product</Link></li>
+        <li className="nav-item"><Link className="nav-link" to="/seller">Seller</Link></li>
       </>
     );
   }
@@ -121,12 +121,12 @@ function Navbar({ onSelectCategory }: NavbarProps) {
   let adminNavItems = null;
   let adminAccountLink = null;
   if (role === "ROLE_ADMIN") {
-    adminNavItems = <li className="nav-item"><a className="nav-link" href="/admin">Admin</a></li>;
+    adminNavItems = <li className="nav-item"><Link className="nav-link" to="/admin">Admin</Link></li>;
     adminAccountLink = (
-      <a className="nav-link d-flex align-items-center text-nowrap flex-shrink-0" href="/admin">
+      <Link className="nav-link d-flex align-items-center text-nowrap flex-shrink-0" to="/admin">
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="me-1 flex-shrink-0" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z" /></svg>
         Admin
-      </a>
+      </Link>
     );
   }
 
@@ -154,14 +154,14 @@ function Navbar({ onSelectCategory }: NavbarProps) {
   } else {
     authSection = (
       <>
-        <a className="nav-link d-flex align-items-center text-nowrap flex-shrink-0" href="/login">
+        <Link className="nav-link d-flex align-items-center text-nowrap flex-shrink-0" to="/login">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="me-1 flex-shrink-0" aria-hidden="true"><circle cx="12" cy="8" r="3" /><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6" /></svg>
           Login
-        </a>
-        <a className="nav-link d-flex align-items-center text-nowrap flex-shrink-0" href="/signup">
+        </Link>
+        <Link className="nav-link d-flex align-items-center text-nowrap flex-shrink-0" to="/signup">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="me-1 flex-shrink-0" aria-hidden="true"><circle cx="12" cy="8" r="3" /><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6" /><path d="M19 8v6" /><path d="M22 11h-6" /></svg>
           <span>Sign up</span>
-        </a>
+        </Link>
       </>
     );
   }
@@ -173,7 +173,7 @@ function Navbar({ onSelectCategory }: NavbarProps) {
       searchContent = searchResults.map(function (result) {
         return (
           <li key={result.id} className="list-group-item">
-            <a href={`/product/${result.id}`} className="search-result-link"><span>{result.name}</span></a>
+            <Link to={`/product/${result.id}`} className="search-result-link" onClick={function () { setShowSearchResults(false); }}><span>{result.name}</span></Link>
           </li>
         );
       });
@@ -188,15 +188,15 @@ function Navbar({ onSelectCategory }: NavbarProps) {
     <header>
       <nav className="navbar navbar-expand-lg fixed-top">
         <div className="container-fluid">
-          <a className="navbar-brand" href="/">MarketLane</a>
+          <Link className="navbar-brand" to="/">MarketLane</Link>
           <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"><span className="navbar-toggler-icon"></span></button>
           <div className="collapse navbar-collapse" id="navbarSupportedContent">
             <ul className="navbar-nav me-auto mb-2 mb-lg-0">
-              <li className="nav-item"><a className="nav-link active" aria-current="page" href="/">Home</a></li>
+              <li className="nav-item"><Link className="nav-link active" aria-current="page" to="/">Home</Link></li>
               {sellerNavItems}
               {adminNavItems}
               <li className="nav-item dropdown">
-                <a className="nav-link dropdown-toggle" href="/" role="button" data-bs-toggle="dropdown" aria-expanded="false">Categories</a>
+                <a className="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Categories</a>
                 <ul className="dropdown-menu">
                   <li><button className="dropdown-item" onClick={function () { handleCategorySelect(""); }}>All Categories</button></li>
                   {categories.map(function (category) {
@@ -210,14 +210,14 @@ function Navbar({ onSelectCategory }: NavbarProps) {
               </li>
             </ul>
             <div className="d-flex align-items-center gap-3 cart">
-              <a href="/orders" className="nav-link text-dark d-flex align-items-center text-nowrap flex-shrink-0">
+              <Link to="/orders" className="nav-link text-dark d-flex align-items-center text-nowrap flex-shrink-0">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="me-1 flex-shrink-0" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8" /><path d="M8 12h8" /><path d="M8 16h5" /></svg>
                 <span>Orders</span>
-              </a>
-              <a href="/cart" className="nav-link text-dark d-flex align-items-center text-nowrap flex-shrink-0">
+              </Link>
+              <Link to="/cart" className="nav-link text-dark d-flex align-items-center text-nowrap flex-shrink-0">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="me-1 flex-shrink-0" aria-hidden="true"><path d="M6 6h15l-1.5 9h-11z" /><circle cx="10" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg>
                 <span>Cart</span>
-              </a>
+              </Link>
               {authSection}
             </div>
           </div>

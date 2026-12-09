@@ -25,7 +25,7 @@ function App() {
 
   return (
     <AppProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Navbar onSelectCategory={handleCategorySelect} />
         <Routes>
           <Route path="/" element={<Home selectedCategory={selectedCategory} />} />

@@ -87,6 +87,12 @@ h1, h2, h3, h4, h5, h6, p, span {
   color: var(--text);
 }
 
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Chopsic", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+
 a {
   color: var(--link_color);
 }
@@ -114,9 +120,10 @@ a:hover {
 }
 
 .navbar-brand {
+  font-family: "Chopsic", sans-serif;
   font-size: 1.25rem;
-  font-weight: 800;
-  letter-spacing: -0.2px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
 }
 
 .theme-btn {
@@ -299,6 +306,17 @@ a:hover {
   border-radius: 999px;
   padding: 7px 12px;
   font-weight: 800;
+}
+
+.btn-chopsic {
+  font-family: "Chopsic", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  --bs-btn-font-size: 0.5rem;
+}
+
+.btn-sm.btn-chopsic {
+  --bs-btn-font-size: 0.4375rem;
 }
 
 /* Bootstrap primary button polish */

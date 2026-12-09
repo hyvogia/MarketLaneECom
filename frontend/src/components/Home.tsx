@@ -148,11 +148,11 @@ function Home({ selectedCategory }: HomeProps) {
 
           let buttonLabel = "Add to cart";
           let buttonDisabled = false;
-          let buttonClass = "btn btn-primary btn-sm btn-pill";
+          let buttonClass = "btn btn-primary btn-sm btn-pill btn-chopsic";
           if (isOwned) {
             buttonLabel = "Owned";
             buttonDisabled = true;
-            buttonClass = "btn btn-success btn-sm btn-pill";
+            buttonClass = "btn btn-success btn-sm btn-pill btn-chopsic";
           } else if (isInCart) {
             buttonLabel = "In cart";
             buttonDisabled = true;

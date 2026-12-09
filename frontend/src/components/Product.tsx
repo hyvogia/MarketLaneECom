@@ -111,11 +111,11 @@ function Product() {
 
   let actionLabel = "Add to cart";
   let actionDisabled = false;
-  let actionClass = "btn btn-primary";
+  let actionClass = "btn btn-primary btn-chopsic";
   if (isOwned) {
     actionLabel = "Owned (In Orders)";
     actionDisabled = true;
-    actionClass = "btn btn-success";
+    actionClass = "btn btn-success btn-chopsic";
   } else if (isInCart) {
     actionLabel = "In cart";
     actionDisabled = true;

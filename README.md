@@ -1,55 +1,93 @@
 # MarketLane
 
-MarketLane is a lightweight local e-commerce application designed for small towns and community-focused regions. The platform lets users browse local businesses, search by category, view store details, and save favorites. Business owners can upload and manage basic listings through a simple admin interface. MarketLane focuses on speed, clarity, and easy deployment for small-scale environments.
+MarketLane is a full-stack digital storefront for PC games and software, featuring role-based authentication for buyers, sellers, and administrators, a searchable catalog, credit-based checkout, digital library order tracking, and seller/admin management portals.
 
-| Topic  | Description |
-| ------------- | ------------- |
-| Requirement Statements | [Markdown](https://github.com/hvo11152021/MarketLane/blob/main/design-diagrams/RequirementStatements.md)  |
-| Use Cases | [PDF](https://github.com/hvo11152021/MarketLane/blob/main/design-diagrams/early-designs/UseCase.pdf)  |
-| User Story Map | [Markdown](https://github.com/hvo11152021/MarketLane/blob/main/design-diagrams/UserStories.md) |
-| Class Diagram | [PNG](https://github.com/hvo11152021/MarketLane/blob/main/design-diagrams/early-designs/ClassDiagram.png) |
-| Sequence Diagram | [PNG](https://github.com/hvo11152021/MarketLane/blob/main/design-diagrams/early-designs/SequenceDiagram.png) |
+## Requirements
 
-| Architecture | Description |
-| ------------- | ------------- |
-| System Context | [PDF](https://github.com/hvo11152021/MarketLane/blob/main/design-diagrams/early-designs/SystemContext.pdf) |
-| Container Diagram | [PDF](https://github.com/hvo11152021/MarketLane/blob/main/design-diagrams/early-designs/ContainerDiagram.pdf) |
-| Component Diagram | [PDF](https://github.com/hvo11152021/MarketLane/blob/main/design-diagrams/early-designs/ComponentDiagram.pdf) |
+<details>
+<summary>Use Case</summary>
 
+![Use Case](./01%20UseCase.png)
 
-## Description
+</details>
 
-MarketLane helps locals in Fairfield to connect with its community.  
-Users can quickly search items, explore store pages, and discover local promotions.  
-The app provides essential marketplace features without complex integrations.  
+<details>
+<summary>User Story Board</summary>
+
+![User Story Board](./02%20UserStoryBoard.jpeg)
+
+</details>
+
+[Requirement Statements](./04%20ReqStatements.md)
+
+## System Design
+
+<details>
+<summary>System Context</summary>
+
+![System Context](./05%20SystemContext.png)
+
+</details>
+
+<details>
+<summary>Component Diagram</summary>
+
+![Component Diagram](./06%20ComponentDiagram.png)
+
+</details>
+
+<details>
+<summary>Container Diagram</summary>
+
+![Container Diagram](./07%20ContainerDiagram.png)
+
+</details>
+
+<details>
+<summary>Class Diagram</summary>
+
+![Class Diagram](./08%20ClassDiagram.png)
+
+</details>
+
+<details>
+<summary>Sequence Diagram</summary>
+
+![Sequence Diagram](./09%20SequenceDiagram.png)
+
+</details>
 
 ## Members
 
 **Hy Vo:** Project Owner
 
-## Installation Instructions
+## Local Testing Instructions
 
-Prerequisites: Java 21, Node.js 22.12 or later with npm, and Docker with Docker Compose.
+Prerequisites: Java 21, Node.js 22.12 or later with npm, and a PostgreSQL database (local PostgreSQL or Supabase).
 
-1. From the project root, start the MySQL database:
+1. Create `backend/.env` with your database and JWT configuration:
 
-   ```bash
-   docker compose up -d mysql
+   ```dotenv
+   DB_HOST=localhost
+   DB_PORT=5432
+   DB_NAME=marketlane_db
+   DB_USER=postgres
+   DB_PASSWORD=your_password
+   DB_SSLMODE=prefer
+   JWT_SECRET=your-256-bit-or-longer-secret-key
+   JWT_EXPIRATION_MS=86400000
    ```
 
-2. Once MySQL is ready, start the backend (macOS/Linux):
+2. Start the backend (macOS/Linux):
 
    ```bash
    cd backend
-   SPRING_DATASOURCE_URL=jdbc:mysql://localhost:3307/marketlane_db \
-   SPRING_DATASOURCE_USERNAME=arketlane-user \
-   SPRING_DATASOURCE_PASSWORD=arketlane-pass \
    sh ./mvnw spring-boot:run
    ```
 
-   These settings match the local Docker database. The backend runs at `http://localhost:8080`.
+   The backend runs at `http://localhost:8080`.
 
-3. In a new terminal, from the project root, install and start the frontend:
+3. In a new terminal, install dependencies and start the frontend:
 
    ```bash
    cd frontend
@@ -63,21 +101,19 @@ Prerequisites: Java 21, Node.js 22.12 or later with npm, and Docker with Docker 
 
 https://youtu.be/p7IM0t6uTSQ
 
-## Core Features (MVP)
+## Core Features
 
-- Business directory 
-- Category-based search and filters  
-- Store detail pages (hours, contact, photos, location link)  
-- Favorites / bookmarks  
-- Simple admin upload form for new business entries  
+- Role-based registration and login (`ROLE_USER`, `ROLE_SELLER`, `ROLE_ADMIN`) with JWT authentication
+- Searchable digital catalog with category filters and product detail pages
+- Shopping cart, credit-balance checkout, and digital order library
+- Seller dashboard for adding/updating listings, managing stock, and fulfilling orders
+- Admin portal for managing users (create, activate/deactivate, assign roles, delete), moderating products, and viewing analytics
 
 ## Tech Stack
 
-- **Frontend:** React + TypeScript  
-- **Backend:** Spring Boot
-- **Database:** mySQL
-- **Deploy:** AWS
-- **Auth:** Basic JWT (for admin upload)
+- **Frontend:** React 19, TypeScript, Vite 8, React Router, Bootstrap 5, Axios
+- **Backend:** Java 21, Spring Boot 4, Spring Security, JWT, Spring Data JPA / Hibernate
+- **Database:** PostgreSQL
 
 ## Contribution
 

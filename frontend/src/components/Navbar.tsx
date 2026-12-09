@@ -186,7 +186,83 @@ function Navbar({ onSelectCategory }: NavbarProps) {
 
   return (
     <header>
-      <nav className="navbar navbar-expand-lg fixed-top">
+      <nav className="navbar navbar-expand-lg fixed-top" data-bs-theme="dark">
+        <div className="navbar-neon-bg" aria-hidden="true">
+          <svg
+            className="navbar-neon-svg"
+            viewBox="0 0 420 112"
+            preserveAspectRatio="xMaxYMid meet"
+          >
+            <defs>
+              <linearGradient id="neonBeamGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#38bdf8" stopOpacity="0" />
+                <stop offset="35%" stopColor="#38bdf8" stopOpacity="0.45" />
+                <stop offset="50%" stopColor="#7dd3fc" stopOpacity="0.85" />
+                <stop offset="65%" stopColor="#38bdf8" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+              </linearGradient>
+              <radialGradient id="neonPoolGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#7dd3fc" stopOpacity="0.7" />
+                <stop offset="45%" stopColor="#38bdf8" stopOpacity="0.32" />
+                <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+              </radialGradient>
+              <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2.2" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            {/* Ambient cyan pool under portal */}
+            <ellipse cx="345" cy="76" rx="140" ry="22" fill="url(#neonPoolGrad)" />
+
+            {/* Vertical portal beam */}
+            <rect x="321" y="0" width="48" height="77" fill="url(#neonBeamGrad)" />
+
+            {/* Floating disc at top of beam */}
+            <ellipse
+              cx="345"
+              cy="12"
+              rx="11"
+              ry="3.2"
+              fill="none"
+              stroke="#38bdf8"
+              strokeWidth="1.6"
+              filter="url(#neonGlow)"
+            />
+
+            {/* Two figures reaching up inside the beam */}
+            <g
+              fill="none"
+              stroke="#0ea5e9"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              filter="url(#neonGlow)"
+            >
+              {/* Left figure */}
+              <path d="M 326 75 L 331 58 L 335 45 L 332 32 M 335 45 L 341 57 L 339 75" />
+              <circle cx="334" cy="40" r="2.2" />
+              {/* Right figure */}
+              <path d="M 347 75 L 350 56 L 352 40 L 344 21 M 352 40 L 359 22 M 352 43 L 356 58 L 361 75" />
+              <circle cx="352" cy="34" r="2.4" />
+            </g>
+
+            {/* Concentric glowing rings, notch, and angled floor line */}
+            <g fill="none" stroke="#38bdf8" filter="url(#neonGlow)">
+              <ellipse cx="305" cy="76" rx="185" ry="15" strokeWidth="1.4" strokeOpacity="0.85" />
+              <ellipse cx="322" cy="76" rx="125" ry="10.5" strokeWidth="1.6" strokeOpacity="0.9" />
+              <ellipse cx="336" cy="76" rx="76" ry="6.8" strokeWidth="1.8" stroke="#38bdf8" />
+              <ellipse cx="344" cy="76" rx="38" ry="3.8" strokeWidth="1.5" stroke="#7dd3fc" />
+              {/* Lower portal tab */}
+              <path d="M 325 88 L 328 96 L 360 96 L 363 88" strokeWidth="1.5" strokeOpacity="0.85" />
+              {/* Angled perspective beam line */}
+              <path d="M 275 84 L 245 84 L 208 112" strokeWidth="1.8" stroke="#38bdf8" />
+            </g>
+          </svg>
+        </div>
         <div className="container-fluid">
           <Link className="navbar-brand" to="/">MarketLane</Link>
           <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"><span className="navbar-toggler-icon"></span></button>

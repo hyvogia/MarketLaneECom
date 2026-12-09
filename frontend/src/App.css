@@ -8,8 +8,8 @@
   --root_background: #ffffff;
   --body_background: #ffffff;
 
-  --navbar_background: #ffffff;
-  --navbar_text: #0f172a;
+  --navbar_background: #02040a;
+  --navbar_text: #ffffff;
 
   --text: #0f172a;
   --muted: #64748b;
@@ -37,8 +37,8 @@
   --root_background: #0b1220;
   --body_background: #0b1220;
 
-  --navbar_background: rgba(2, 6, 23, 0.75);
-  --navbar_text: #e5e7eb;
+  --navbar_background: #02040a;
+  --navbar_text: #ffffff;
 
   --text: #e5e7eb;
   --muted: #9ca3af;
@@ -91,6 +91,7 @@ body {
 
 .app-main {
   flex: 1;
+  padding-top: 56px;
 }
 
 .app-footer {
@@ -132,10 +133,35 @@ a:hover {
   position: fixed;
   inset: 0 0 auto 0;
   width: 100%;
+  min-height: 112px;
   z-index: 1000;
   background-color: var(--navbar_background);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid rgba(125, 211, 252, 0.35);
+  box-shadow: 0 4px 20px rgba(56, 189, 248, 0.10);
   backdrop-filter: blur(10px);
+}
+
+.navbar > .container-fluid {
+  position: relative;
+  z-index: 1;
+}
+
+.navbar-neon-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+}
+
+.navbar-neon-svg {
+  height: 112px;
+  width: 420px;
+  max-width: 65vw;
+  opacity: 0.38;
 }
 
 .navbar-brand {
@@ -162,8 +188,21 @@ a:hover {
   color: var(--navbar_text) !important;
 }
 
-.navbar a:hover {
-  color: var(--link_hover_color) !important;
+.navbar a:hover,
+.navbar button:hover {
+  color: #bae6fd !important;
+}
+
+.navbar .dropdown-item,
+.navbar .dropdown-item:hover,
+.navbar .list-group-item,
+.navbar .list-group-item a,
+.navbar .list-group-item span {
+  color: var(--text) !important;
+}
+
+.navbar .badge {
+  color: #0f5132 !important;
 }
 
 /* =========================================================

@@ -47,7 +47,7 @@ Prerequisites: Java 21, Node.js 22.12 or later with npm, and Docker with Docker 
    sh ./mvnw spring-boot:run
    ```
 
-   These settings match the local Docker database. The backend runs at `http://localhost:8090`.
+   These settings match the local Docker database. The backend runs at `http://localhost:8080`.
 
 3. In a new terminal, from the project root, install and start the frontend:
 
